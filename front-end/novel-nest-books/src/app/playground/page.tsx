@@ -4,6 +4,14 @@ import PageTitle from '@/components/custom/PageTitle';
 
 const GAMES = [
   {
+    href: '/playground/atlas',
+    title: 'The story atlas',
+    text: 'Spin an old globe, touch any land, and fly in to watch its history unfold.',
+    action: 'Spin the globe',
+    // eslint-disable-next-line @next/next/no-img-element
+    art: <img src="/landing/astronomer.webp" alt="" style={{ objectPosition: '50% 40%' }} />,
+  },
+  {
     href: '/playground/chess',
     title: 'Chess',
     text: 'Play a friend in real time, or practise against the bot at three levels.',
@@ -24,7 +32,7 @@ export default function PlaygroundHub() {
   return (
     <>
       <PageTitle title="Playground" icon={<Gamepad2 />} room="playground" note="Something to do between chapters." />
-      <div className="nest-stagger grid sm:grid-cols-2 gap-10 lg:gap-16 max-w-4xl mx-auto pt-6">
+      <div className="nest-stagger grid sm:grid-cols-2 lg:grid-cols-3 gap-10 lg:gap-14 max-w-6xl mx-auto pt-6">
         {GAMES.map((game) => (
           <Link key={game.href} href={game.href} className="group block">
             <div className="nest-door">{game.art}</div>

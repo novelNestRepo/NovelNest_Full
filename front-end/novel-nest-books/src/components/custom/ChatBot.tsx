@@ -9,7 +9,7 @@ import { MessageSquare, X, Send, Bot, User } from 'lucide-react';
 import { motion, AnimatePresence, useDragControls } from 'framer-motion';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { isReaderPath } from './navigation';
+import { isFullScreenPath } from './navigation';
 import { useAuth } from '@/lib/hooks/useAuth';
 import ReactMarkdown from 'react-markdown';
 
@@ -20,7 +20,7 @@ type Message = {
 
 export default function ChatBot() {
   const { isAuthenticated } = useAuth(); // signed-in phones have a tab bar to stay clear of
-  const reading = isReaderPath(usePathname());
+  const fullScreen = isFullScreenPath(usePathname());
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     { role: 'assistant', content: "Hi there! I'm NestBot... I can help you navigate NovelNest or recommend some great books we have available. How can I help?" }
@@ -77,7 +77,7 @@ export default function ChatBot() {
     }
   };
 
-  if (reading) return null;
+  if (fullScreen) return null;
 
   return (
     <motion.div 

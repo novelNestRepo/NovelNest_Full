@@ -31,7 +31,7 @@ export type NavItem = (typeof NAV)[keyof typeof NAV];
 export const isActive = (path: string, { href }: NavItem) =>
   href === "/" ? path === "/" : path.startsWith(href);
 
-/** An open book gets the whole screen, without menus or the chat button. */
-export const isReaderPath = (path: string) => /^\/books\/[^/]+\/read$/.test(path);
+/** An open book and the atlas get the whole screen, without menus or the chat button. */
+export const isFullScreenPath = (path: string) => /^\/(books\/[^/]+\/read|playground\/atlas)$/.test(path);
 
 export const isStaff = (role?: string) => role === "admin" || role === "owner";

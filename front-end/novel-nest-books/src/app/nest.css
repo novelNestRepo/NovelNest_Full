@@ -127,6 +127,54 @@ a:hover .nest-door i { transform: translateY(-14px) rotate(-7deg); }
 .nest-reader > footer { position: sticky; bottom: 0; display: flex; justify-content: space-between; gap: 16px; padding: 9px clamp(14px, 3vw, 28px); font-size: 13px; font-variant-numeric: tabular-nums; color: var(--quiet); background: var(--paper); border-top: 1px solid var(--line); }
 
 @keyframes nest-open { from { opacity: 0; } }
+/* The story atlas */
+.nest-atlas { position: relative; height: 100dvh; overflow: hidden; color: #f3e3c8; background: radial-gradient(1px 1px at 12% 22%, #fff8, transparent), radial-gradient(1.5px 1.5px at 78% 14%, #ffe9c0cc, transparent), radial-gradient(1px 1px at 64% 82%, #fff9, transparent), radial-gradient(1px 1px at 33% 71%, #fff7, transparent), radial-gradient(1.5px 1.5px at 91% 58%, #fff8, transparent), radial-gradient(1px 1px at 48% 8%, #fff9, transparent), radial-gradient(1px 1px at 6% 88%, #ffe9c0aa, transparent), radial-gradient(1px 1px at 23% 45%, #fff6, transparent), radial-gradient(circle at 50% 45%, #2b1a2e, #120b16 75%); }
+.nest-atlas > canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.nest-atlas button:not(.bg-gold):hover:not(:disabled), .nest-atlas a[data-slot]:hover { background: rgb(243 227 200 / 0.14); color: #fff3dc; }
+.nest-atlas-bar { position: absolute; z-index: 3; inset: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 12px clamp(10px, 2vw, 22px); pointer-events: none; }
+.nest-atlas-bar > * { pointer-events: auto; }
+.nest-atlas-bar select { height: 40px; width: min(210px, 42vw); padding: 0 12px; border: 1px solid rgb(232 194 122 / 0.45); border-radius: 10px; background: #1f1626; color: inherit; font-size: 14px; cursor: pointer; }
+.nest-atlas-bar select:focus-visible { outline: 2px solid #e8c27a; outline-offset: 2px; }
+.nest-atlas-title { position: absolute; inset: auto 0 clamp(20px, 5vh, 52px); padding: 0 64px; text-align: center; pointer-events: none; text-shadow: 0 2px 18px #120b16, 0 0 40px #120b16; animation: nest-rise 1s 0.3s backwards; }
+.nest-atlas-title h1 { font-size: clamp(1.9rem, 4.4vw, 3.4rem); line-height: 1.05; letter-spacing: -0.02em; color: #f3d59a; }
+.nest-atlas-title p { margin-top: 10px; }
+.nest-atlas-hint { position: absolute; z-index: 2; transform: translate(-50%, calc(-100% - 16px)); padding: 5px 12px; border-radius: 8px; background: #fbf5e8; color: #241a17; font-family: var(--nn-display), var(--nn-arabic), Georgia, serif; white-space: nowrap; pointer-events: none; }
+.nest-atlas-flying { position: absolute; inset: auto 0 9vh; text-align: center; font-family: var(--nn-display), var(--nn-arabic), Georgia, serif; font-size: 1.5rem; color: #f3d59a; text-shadow: 0 2px 16px #120b16; pointer-events: none; animation: nest-open 0.6s; }
+.nest-story { position: absolute; z-index: 4; inset: 76px 22px 22px auto; width: min(458px, 40vw); display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgb(232 194 122 / 0.4); border-radius: 16px; background: rgb(31 22 38 / 0.93); box-shadow: 0 30px 60px -20px #000; animation: nest-story-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.nest-story > header { display: flex; align-items: center; gap: 4px; padding: 14px 12px 10px 24px; }
+.nest-story > header h1 { flex: 1; min-width: 0; font-size: 1.35rem; line-height: 1.2; }
+.nest-story-page { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 24px 22px; scrollbar-width: thin; scrollbar-color: #6b5a4c transparent; }
+.nest-story figure { margin-bottom: 18px; animation: nest-open 0.9s 0.15s backwards; }
+.nest-story figure > span { display: block; height: clamp(130px, 27vh, 250px); overflow: hidden; border-radius: 10px; background: #120b16; }
+.nest-story figure img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; animation: nest-light 1.1s ease-out 0.2s backwards, nest-pan 22s ease-out forwards; }
+.nest-story figcaption { margin-top: 7px; font-size: 12.5px; line-height: 1.45; color: #b9a48f; }
+.nest-story figcaption a:hover, .nest-story > footer > a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.nest-story-when { font-family: var(--nn-display), var(--nn-arabic), Georgia, serif; font-size: clamp(2rem, 3.6vw, 3.1rem); line-height: 1.05; letter-spacing: -0.02em; color: #e8c27a; animation: nest-when 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s backwards; }
+.nest-story-page h2 { margin: 8px 0 10px; font-size: 1.4rem; line-height: 1.22; color: #fbeed6; animation: nest-rise 0.7s 0.25s backwards; }
+.nest-story-text { font-size: 1.05rem; line-height: 1.65; }
+.nest-story-text span { animation: nest-ink 0.5s ease-out backwards; }
+.nest-story > footer { padding: 8px 20px 12px 12px; border-top: 1px solid rgb(232 194 122 / 0.22); }
+.nest-story > footer > a { display: block; margin: 4px 0 0 12px; font-size: 12px; color: #b9a48f; }
+.nest-story ol { display: flex; flex: 1; margin-left: 8px; }
+.nest-story li { flex: 1; }
+.nest-story li button { display: block; width: 100%; padding: 14px 2px; cursor: pointer; background: none !important; }
+.nest-story li button::before { content: ""; display: block; height: 4px; border-radius: 4px; background: #54424f; transition: background 0.4s; }
+.nest-story li button[data-done]::before { background: #a5803f; }
+.nest-story li button[aria-current]::before { background: #f3d59a; }
+.nest-story li button:focus-visible { outline: 2px solid #e8c27a; border-radius: 6px; }
+@media (max-width: 899px) {
+  .nest-story { inset: auto 8px 8px; width: auto; height: 58dvh; }
+  .nest-story > header { padding: 8px 8px 4px 18px; }
+  .nest-story-page { padding: 2px 18px 16px; }
+  .nest-story figure { margin-bottom: 12px; }
+  .nest-story figure > span { height: 16dvh; }
+  .nest-story figcaption { display: none; }
+}
+
+@keyframes nest-story-in { from { opacity: 0; transform: translateY(30px); } }
+@keyframes nest-pan { from { transform: scale(1.14) translateY(2%); } }
+@keyframes nest-when { from { opacity: 0; letter-spacing: 0.3em; filter: blur(8px); } }
+@keyframes nest-ink { from { opacity: 0; filter: blur(4px); } }
 @keyframes nest-rise { from { opacity: 0; transform: translateY(18px); } }
 @keyframes nest-ribbon { from { transform: translateX(100%); } }
 @keyframes nest-light { from { filter: brightness(0.12) saturate(0.4); } 45% { filter: brightness(1.45); } 60% { filter: brightness(0.8); } }

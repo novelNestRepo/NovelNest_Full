@@ -5,7 +5,7 @@ import { useAuth } from '@/lib/hooks/useAuth';
 import Sidebar from '@/components/custom/Sidebar';
 import MobileNav from '@/components/custom/MobileNav';
 import Header from '@/components/custom/Header';
-import { isReaderPath } from '@/components/custom/navigation';
+import { isFullScreenPath } from '@/components/custom/navigation';
 import PageLoader from '@/components/custom/PageLoader';
 import { Button } from '@/components/ui/button';
 import { BookOpen } from 'lucide-react';
@@ -53,7 +53,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   // Define routes that are explicitly unauthenticated (sign in, sign up and email confirmation)
   const isAuthRoute = ['/login', '/register', '/check-email', '/confirm-email', '/welcome'].includes(pathname);
 
-  if (isReaderPath(pathname)) return <main>{children}</main>;
+  if (isFullScreenPath(pathname)) return <main>{children}</main>;
 
   // If authenticated and not on an auth route, show Sidebar & Header
   if (isAuthenticated && !isAuthRoute) {
