@@ -1,52 +1,45 @@
-'use client';
-import { useEffect, useState } from 'react';
-import BookCard from "@/components/custom/BookCard";
-import { apiClient } from '@/lib/api';
+"use client";
+
+import Link from "next/link";
+import { useBooks } from "@/lib/hooks/useBooks";
+import BookCover from "./BookCover";
+import PageLoader from "./PageLoader";
 
 export default function PopularBooks() {
-  const [popularBooks, setPopularBooks] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    async function loadBooks() {
-      try {
-        const data = await apiClient.getBooks();
-        setPopularBooks(data.slice(0, 4)); // Get first 4 books as popular
-      } catch (error) {
-        console.error('Failed to fetch popular books:', error);
-      } finally {
-        setLoading(false);
-      }
-    }
-    loadBooks();
-  }, []);
+  const { books, isLoading } = useBooks();
+  const popular = books.slice(0, 5);
 
   return (
-    <div className="mb-12">
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-2xl font-playfair">Popular Now</h2>
-        <div className="flex space-x-1">
-          <div className="w-6 h-1 bg-black/10 rounded-full"></div>
-          <div className="w-6 h-1 bg-black/80 rounded-full"></div>
-        </div>
+    <section>
+      <div className="flex justify-between items-baseline mb-6">
+        <h2 className="text-3xl tracking-tight">Popular now</h2>
+        <Link href="/books" className="text-sm font-semibold text-primary hover:underline underline-offset-4">
+          See all books
+        </Link>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-        {loading ? (
-          <div className="col-span-4 text-center py-10">Loading books...</div>
-        ) : popularBooks.length > 0 ? (
-          popularBooks.map((book) => (
-            <BookCard
-              key={book.id}
-              title={book.title}
-              coverUrl={book.coverImage || '/placeholder.jpg'}
-              series={book.author}
-            />
-          ))
-        ) : (
-          <div className="col-span-4 text-center py-10 text-muted-foreground">No books found in database.</div>
-        )}
-      </div>
-    </div>
+      {isLoading ? (
+        <PageLoader label="Fetching the books..." />
+      ) : (
+        <>
+          <div className="nest-stagger flex items-end gap-5 md:gap-7 px-3 pt-2 overflow-x-auto [scrollbar-width:none]">
+            {popular.map((book: any) => (
+              <Link
+                key={book.id}
+                href={`/books/${book.id}`}
+                aria-label={book.title}
+                className="w-32 shrink-0 md:w-auto md:flex-1 md:max-w-48"
+              >
+                <BookCover title={book.title} author={book.author} src={book.coverImage || book.coverUrl} />
+              </Link>
+            ))}
+            {popular.length === 0 && (
+              <p className="py-16 mx-auto text-muted-foreground">The shelf is empty for now.</p>
+            )}
+          </div>
+          <div className="nest-plank" aria-hidden />
+        </>
+      )}
+    </section>
   );
 }

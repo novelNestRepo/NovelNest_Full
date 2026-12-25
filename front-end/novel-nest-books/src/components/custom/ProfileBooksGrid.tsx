@@ -4,7 +4,7 @@ import BookCard from "./BookCard";
 
 const ProfileBooksGrid = ({ content }: { content: Book[] }) => {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+    <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 nest-stagger">
       {content.map((book) => (
         <BookCard
           key={book.id}

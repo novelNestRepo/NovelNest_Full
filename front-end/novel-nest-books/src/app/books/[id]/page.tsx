@@ -2,7 +2,8 @@
 
 import React, { use } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
+import BookCover from "@/components/custom/BookCover";
+import PageLoader from "@/components/custom/PageLoader";
 import { ArrowLeft, BookOpen, Clock, Globe, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -19,20 +20,13 @@ export default function BookDetails({
   const router = useRouter();
   const { data: book, isLoading, error } = useBook(resolvedParams.id);
 
-  if (isLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center h-64 space-y-4">
-        <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-        <p className="text-muted-foreground">Loading book details...</p>
-      </div>
-    );
-  }
+  if (isLoading) return <PageLoader label="Taking it off the shelf..." />;
 
   if (error || !book) {
     return (
       <div className="flex flex-col items-center justify-center h-64 space-y-4">
         <Info className="w-12 h-12 text-destructive" />
-        <h2 className="text-xl font-bold">Book Not Found</h2>
+        <h2 className="text-2xl">We can&rsquo;t find that book</h2>
         <Button variant="outline" onClick={() => router.back()}>
           Go Back
         </Button>
@@ -49,7 +43,7 @@ export default function BookDetails({
   };
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div>
       <div className="mb-6">
         <Button
           variant="ghost"
@@ -61,30 +55,14 @@ export default function BookDetails({
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,300px)_minmax(0,1fr)] gap-10 lg:gap-16">
         {/* Cover and Actions (Left Col) */}
-        <div className="md:col-span-1 space-y-6">
-          <div className="aspect-[2/3] relative rounded-xl overflow-hidden shadow-lg border bg-muted">
-            {book.coverImage || book.coverUrl ? (
-              <Image
-                src={book.coverImage || book.coverUrl}
-                alt={book.title || "Book Cover"}
-                fill
-                className="object-cover"
-                sizes="(max-width: 768px) 100vw, 33vw"
-                priority
-              />
-            ) : (
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-muted-foreground bg-slate-50 dark:bg-slate-900">
-                <BookOpen className="w-16 h-16 mb-2 opacity-50" />
-                <span className="text-sm">No Cover Available</span>
-              </div>
-            )}
-          </div>
+        <div className="w-full max-w-[240px] md:max-w-none mx-auto space-y-8">
+          <BookCover title={book.title} author={book.author} src={book.coverImage || book.coverUrl} />
 
           <Button
             size="lg"
-            className="w-full gap-2 font-semibold text-base h-14"
+            className="w-full h-14"
             onClick={handleStartReading}
           >
             <BookOpen className="w-5 h-5" />
@@ -93,7 +71,7 @@ export default function BookDetails({
         </div>
 
         {/* Details (Right Col) */}
-        <div className="md:col-span-2 space-y-8">
+        <div className="space-y-8">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2 mb-2">
               <Badge variant="secondary" className="capitalize">
@@ -105,16 +83,16 @@ export default function BookDetails({
                 </Badge>
               )}
             </div>
-            <h1 className="text-3xl md:text-5xl font-playfair font-bold tracking-tight">
+            <h1 className="text-4xl md:text-6xl leading-[1.05] tracking-tight" dir="auto">
               {book.title}
             </h1>
             <p className="text-xl text-muted-foreground">{book.author}</p>
           </div>
 
-          <Card className="bg-primary/5 border-none shadow-none">
+          <Card className="py-2">
             <CardContent className="p-6">
-              <h3 className="font-semibold mb-2">About this book</h3>
-              <p className="text-muted-foreground leading-relaxed whitespace-pre-line">
+              <h2 className="text-2xl mb-3">About this book</h2>
+              <p className="leading-relaxed whitespace-pre-line max-w-prose" dir="auto">
                 {book.description || "No description provided for this book."}
               </p>
             </CardContent>

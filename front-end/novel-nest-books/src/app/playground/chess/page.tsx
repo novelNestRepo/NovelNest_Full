@@ -53,19 +53,19 @@ export default function ChessLobby() {
 
   return (
     <div className="h-full flex flex-col space-y-6">
-      <PageTitle title="Chess Lobby" icon={<Swords size={24} />} />
+      <PageTitle title="Chess" icon={<Swords size={24} />} />
 
-      <div className="flex-1 flex flex-col lg:flex-row gap-8 max-w-6xl mx-auto w-full mt-4">
+      <div className="flex-1 flex flex-col lg:flex-row gap-8 items-start max-w-6xl mx-auto w-full mt-4">
         
         {/* Left Col: Actions */}
-        <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
           {/* Multiplayer Card */}
-          <Card className="p-8 bg-background/50 backdrop-blur-sm border-white/10 flex flex-col items-center justify-center text-center space-y-6">
-            <div className="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center">
-              <Users className="w-8 h-8 text-primary" />
+          <Card className="p-8 bg-card border-border flex flex-col items-center justify-center text-center space-y-6">
+            <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center">
+              <Users className="w-8 h-8 text-gold" />
             </div>
             <div>
-              <h2 className="text-xl font-serif font-bold mb-2">Multiplayer</h2>
+              <h2 className="text-2xl mb-2">Multiplayer</h2>
               <p className="text-sm text-muted-foreground">Play with a friend online.</p>
             </div>
             <div className="w-full space-y-3">
@@ -73,58 +73,58 @@ export default function ChessLobby() {
                 {isCreating ? 'Creating...' : 'Create Match'}
               </Button>
               <div className="relative flex items-center">
-                <div className="flex-grow border-t border-white/10"></div>
+                <div className="flex-grow border-t border-border"></div>
                 <span className="flex-shrink-0 mx-2 text-muted-foreground text-xs uppercase">Or</span>
-                <div className="flex-grow border-t border-white/10"></div>
+                <div className="flex-grow border-t border-border"></div>
               </div>
               <form onSubmit={handleJoinMatch} className="flex gap-2">
                 <Input 
                   placeholder="Match ID..." 
                   value={joinId}
                   onChange={e => setJoinId(e.target.value)}
-                  className="bg-transparent h-9 text-sm"
+                  
                 />
-                <Button type="submit" variant="secondary" className="h-9">Join</Button>
+                <Button type="submit" variant="secondary" className="h-11">Join</Button>
               </form>
             </div>
           </Card>
 
           {/* Bot Card */}
-          <Card className="p-8 bg-background/50 backdrop-blur-sm border-white/10 flex flex-col items-center justify-center text-center space-y-6">
-            <div className="w-16 h-16 bg-blue-500/20 rounded-full flex items-center justify-center">
-              <Swords className="w-8 h-8 text-blue-500" />
+          <Card className="p-8 bg-card border-border flex flex-col items-center justify-center text-center space-y-6">
+            <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center">
+              <Swords className="w-8 h-8 text-gold" />
             </div>
             <div>
-              <h2 className="text-xl font-serif font-bold mb-2">Play against Bot</h2>
-              <p className="text-sm text-muted-foreground">Train against our local chess AI.</p>
+              <h2 className="text-2xl mb-2">Play against Bot</h2>
+              <p className="text-sm text-muted-foreground">Three levels, from gentle to unkind.</p>
             </div>
             <div className="w-full space-y-3 flex flex-col mt-auto">
-              <Button variant="secondary" className="w-full justify-start" onClick={() => router.push('/playground/chess/bot?level=beginner')}>
-                Beginner (Random)
+              <Button variant="secondary" className="w-full" onClick={() => router.push('/playground/chess/bot?level=beginner')}>
+                Beginner
               </Button>
-              <Button variant="secondary" className="w-full justify-start" onClick={() => router.push('/playground/chess/bot?level=intermediate')}>
-                Intermediate (Greedy)
+              <Button variant="secondary" className="w-full" onClick={() => router.push('/playground/chess/bot?level=intermediate')}>
+                Intermediate
               </Button>
-              <Button variant="secondary" className="w-full justify-start" onClick={() => router.push('/playground/chess/bot?level=master')}>
-                Master (Thinking)
+              <Button variant="secondary" className="w-full" onClick={() => router.push('/playground/chess/bot?level=master')}>
+                Master
               </Button>
             </div>
           </Card>
         </div>
 
         {/* Right Col: Active Matches */}
-        <div className="w-full lg:w-96 flex flex-col space-y-4 h-full">
-          <h3 className="font-serif text-xl flex items-center gap-2">
-            <Trophy className="w-5 h-5 text-yellow-500" /> Your Active Matches
-          </h3>
-          <Card className="flex-1 bg-background/50 backdrop-blur-sm border-white/10 overflow-hidden">
-            <ScrollArea className="h-[400px] p-4">
+        <div className="w-full lg:w-96 flex flex-col space-y-4">
+          <h2 className="text-2xl flex items-center gap-2">
+            <Trophy className="w-5 h-5 text-honey" /> Your matches
+          </h2>
+          <Card className="py-0 overflow-hidden">
+            <ScrollArea className="h-[330px] p-4">
               <div className="space-y-3">
                 {activeMatches.length === 0 ? (
-                  <p className="text-muted-foreground text-center py-8 text-sm">You have no active matches.</p>
+                  <p className="text-muted-foreground text-center py-8 text-sm">No games in progress. Start one and send the link to a friend.</p>
                 ) : (
                   activeMatches.map(match => (
-                    <div key={match.id} className="p-4 rounded-lg border border-white/10 bg-background/40 hover:bg-background/80 transition-colors cursor-pointer" onClick={() => router.push(`/playground/chess/${match.id}`)}>
+                    <div key={match.id} className="p-4 rounded-lg border border-border bg-card hover:bg-secondary transition-colors cursor-pointer" onClick={() => router.push(`/playground/chess/${match.id}`)}>
                       <p className="text-xs text-primary mb-1">Match #{match.id.slice(0, 8)}</p>
                       <p className="font-medium text-sm">Vs {match.player2?.name || match.player1?.name}</p>
                       <p className="text-xs text-muted-foreground mt-2">Status: {match.status}</p>

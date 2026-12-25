@@ -1,4 +1,3 @@
-// TODO: Responsive.
 // TODO: Dynamic Data.
 
 "use client";
@@ -90,12 +89,10 @@ const BookmarksPage = () => {
 
   return (
     <>
-      <PageTitle title="Bookmarks" icon={<Bookmark />} />
+      <PageTitle title="Bookmarks" icon={<Bookmark />} room="bookmarks" note="The pages you turned a corner on." />
       <Tabs defaultValue="all" className="w-full" onValueChange={setActiveTab}>
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
-          <p className="text-muted-foreground">
-            Save your favorite pages and chapters for quick access.
-          </p>
+          <h2 className="text-2xl">Saved pages</h2>
           <TabsList>
             <TabsTrigger className="cursor-pointer" value="all">
               All

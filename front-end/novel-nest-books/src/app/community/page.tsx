@@ -79,7 +79,7 @@ function PostCard({ post, currentUserId, onUpdate }: { post: any, currentUserId?
   };
 
   return (
-    <Card className="p-5 bg-background/50 backdrop-blur-sm border-white/10 space-y-4 transition-all hover:bg-background/80">
+    <Card className="p-6 gap-4">
       <div className="flex items-center gap-3">
         <Avatar className="w-10 h-10 border border-primary/20">
           <AvatarImage src={post.user?.avatarUrl || `https://avatar.vercel.sh/${post.user?.email}`} />
@@ -92,11 +92,11 @@ function PostCard({ post, currentUserId, onUpdate }: { post: any, currentUserId?
           </p>
         </div>
       </div>
-      <div className="pl-13 text-sm leading-relaxed">{post.content}</div>
-      <div className="pl-13 flex gap-4 pt-2">
+      <div className="sm:pl-13 leading-relaxed" dir="auto">{post.content}</div>
+      <div className="sm:pl-13 flex gap-4 pt-2">
         <button 
           onClick={handleLike}
-          className={`flex items-center gap-1.5 text-xs transition-colors ${isLiked ? 'text-red-500' : 'text-muted-foreground hover:text-primary'}`}
+          className={`flex items-center gap-1.5 text-xs transition-colors ${isLiked ? 'text-destructive' : 'text-muted-foreground hover:text-primary'}`}
         >
           <Heart className={`w-4 h-4 ${isLiked ? 'fill-current' : ''}`} /> {likesCount > 0 ? likesCount : 'Like'}
         </button>
@@ -115,13 +115,13 @@ function PostCard({ post, currentUserId, onUpdate }: { post: any, currentUserId?
       </div>
 
       {showComments && (
-        <div className="pl-13 pt-4 space-y-4 border-t border-white/10 mt-4">
+        <div className="sm:pl-13 pt-4 space-y-4 border-t border-border mt-4">
           <form onSubmit={handleComment} className="flex gap-2">
             <Input 
               placeholder="Write a comment..." 
               value={newComment}
               onChange={e => setNewComment(e.target.value)}
-              className="bg-transparent h-9 text-sm"
+              
             />
             <Button size="sm" type="submit" disabled={isSubmitting || !newComment.trim()}>
               Post
@@ -132,7 +132,7 @@ function PostCard({ post, currentUserId, onUpdate }: { post: any, currentUserId?
           ) : (
             <div className="space-y-3">
               {comments.map(comment => (
-                <div key={comment.id} className="flex gap-2 text-sm bg-background/40 p-2 rounded-lg">
+                <div key={comment.id} className="flex gap-2 text-sm bg-card p-2 rounded-lg">
                   <Avatar className="w-6 h-6 border border-primary/20 shrink-0">
                     <AvatarImage src={comment.user?.avatarUrl || `https://avatar.vercel.sh/${comment.user?.email}`} />
                     <AvatarFallback className="text-[10px] uppercase">{comment.user?.name?.[0] || 'U'}</AvatarFallback>
@@ -258,20 +258,20 @@ export default function CommunityPage() {
   };
 
   return (
-    <div className="h-full flex flex-col space-y-6">
-      <PageTitle title="Community & Friends" icon={<Users size={24} />} />
+    <div className="flex flex-col">
+      <PageTitle title="Community" icon={<Users />} room="community" note="Good books are better argued about." />
 
-      <Tabs defaultValue="feed" className="flex-1 flex flex-col h-[calc(100vh-140px)]">
-        <TabsList className="w-full justify-start border-b border-border bg-transparent rounded-none h-auto p-0 mb-6">
-          <TabsTrigger value="feed" className="data-[state=active]:bg-primary/10 rounded-t-lg rounded-b-none border-b-2 border-transparent data-[state=active]:border-primary px-6 py-3">Global Feed</TabsTrigger>
-          <TabsTrigger value="members" className="data-[state=active]:bg-primary/10 rounded-t-lg rounded-b-none border-b-2 border-transparent data-[state=active]:border-primary px-6 py-3">Members</TabsTrigger>
-          <TabsTrigger value="communities" className="data-[state=active]:bg-primary/10 rounded-t-lg rounded-b-none border-b-2 border-transparent data-[state=active]:border-primary px-6 py-3">Custom Communities</TabsTrigger>
+      <Tabs defaultValue="feed" className="flex-1 flex flex-col">
+        <TabsList className="mb-6 max-w-full justify-start overflow-x-auto">
+          <TabsTrigger value="feed">Feed</TabsTrigger>
+          <TabsTrigger value="members">Members</TabsTrigger>
+          <TabsTrigger value="communities">Communities</TabsTrigger>
         </TabsList>
 
         <TabsContent value="feed" className="flex-1 flex flex-col lg:flex-row gap-8 m-0 p-0 h-full">
           {/* Main Feed */}
           <div className="flex-1 flex flex-col space-y-6 h-full">
-            <Card className="p-4 bg-background/50 backdrop-blur-sm border-white/10 shrink-0">
+            <Card className="p-5 shrink-0">
               <form onSubmit={handleCreatePost} className="flex gap-4 items-start">
                 <Avatar className="w-10 h-10 border border-primary/20">
                   <AvatarImage src={user?.avatarUrl || `https://avatar.vercel.sh/${user?.email}`} />
@@ -282,7 +282,7 @@ export default function CommunityPage() {
                     placeholder="Share your thoughts on a book..."
                     value={newPostContent}
                     onChange={(e) => setNewPostContent(e.target.value)}
-                    className="bg-transparent border-white/20 h-12"
+                    className="h-12"
                   />
                   <div className="flex justify-end">
                     <Button type="submit" disabled={isSubmitting || !newPostContent.trim()}>
@@ -296,11 +296,11 @@ export default function CommunityPage() {
             <ScrollArea className="flex-1 pr-4">
               <div className="space-y-4 pb-12">
                 {isLoading ? (
-                  <div className="text-center py-8 text-muted-foreground">Loading feed...</div>
+                  <div className="text-center py-8 text-muted-foreground">Listening in...</div>
                 ) : posts.length === 0 ? (
-                  <div className="text-center py-12 bg-background/30 rounded-xl border border-white/10">
+                  <div className="text-center py-12 bg-card rounded-xl border border-border">
                     <MessageSquare className="w-12 h-12 text-muted-foreground mx-auto mb-4 opacity-50" />
-                    <h3 className="text-xl font-serif">No posts yet</h3>
+                    <h3 className="text-xl">Nobody has spoken yet. Go first.</h3>
                   </div>
                 ) : (
                   posts.map((post) => (
@@ -313,11 +313,11 @@ export default function CommunityPage() {
 
           {/* Find Friends Sidebar */}
           <div className="w-full lg:w-80 flex flex-col space-y-4 shrink-0 h-full">
-            <h3 className="font-serif text-xl">Find Friends</h3>
+            <h2 className="text-2xl">Find friends</h2>
             <ScrollArea className="h-full pr-4">
               <div className="space-y-3 pb-12">
                 {users.filter(u => u.id !== user?.id).map((u) => (
-                  <div key={u.id} className="flex items-center justify-between p-3 rounded-lg bg-background/50 border border-white/10 hover:bg-background/80 transition-colors">
+                  <div key={u.id} className="flex items-center justify-between p-3 rounded-lg bg-card border border-border hover:bg-secondary transition-colors">
                     <div className="flex items-center gap-3 overflow-hidden">
                       <Avatar className="w-9 h-9">
                         <AvatarImage src={u.avatarUrl || `https://avatar.vercel.sh/${u.email}`} />
@@ -327,7 +327,7 @@ export default function CommunityPage() {
                         <p className="font-medium text-sm truncate">{u.name || 'User'}</p>
                       </div>
                     </div>
-                    <Button variant="ghost" size="icon" className="shrink-0 rounded-full hover:bg-primary" onClick={() => handleSendFriendRequest(u.id)}>
+                    <Button variant="ghost" size="icon" className="shrink-0 rounded-full hover:bg-primary hover:text-primary-foreground" aria-label={`Add ${u.name || "reader"} as a friend`} onClick={() => handleSendFriendRequest(u.id)}>
                       <UserPlus className="w-4 h-4" />
                     </Button>
                   </div>
@@ -338,8 +338,8 @@ export default function CommunityPage() {
         </TabsContent>
 
         <TabsContent value="members" className="flex-1 flex flex-col gap-6 m-0 p-0 h-full">
-          <div className="bg-card p-6 rounded-xl border border-border shadow-sm">
-            <h2 className="text-2xl font-serif font-bold">Community Members</h2>
+          <div className="bg-card p-6 rounded-2xl border">
+            <h2 className="text-2xl font-serif">Members</h2>
             <p className="text-muted-foreground">Connect with fellow readers. Send friend requests or drop them a message.</p>
           </div>
           
@@ -362,7 +362,7 @@ export default function CommunityPage() {
                       <AvatarImage src={u.avatarUrl || `https://avatar.vercel.sh/${u.email}`} />
                       <AvatarFallback className="text-2xl uppercase">{u.name?.[0] || 'U'}</AvatarFallback>
                     </Avatar>
-                    <h3 className="font-bold text-lg mb-1">{u.name}</h3>
+                    <h3 className="text-xl mb-1">{u.name}</h3>
                     <p className="text-sm text-muted-foreground mb-6 line-clamp-1">{u.email}</p>
                     
                     <div className="mt-auto w-full flex flex-col gap-2">
@@ -403,10 +403,10 @@ export default function CommunityPage() {
         </TabsContent>
 
         <TabsContent value="communities" className="flex-1 flex flex-col gap-6 m-0 p-0 h-full">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-card p-6 rounded-xl border border-border shadow-sm">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-card p-6 rounded-2xl border">
             <div>
-              <h2 className="text-2xl font-serif font-bold">Custom Communities</h2>
-              <p className="text-muted-foreground">Join or create private and public spaces with integrated Voice and Text channels.</p>
+              <h2 className="text-2xl font-serif">Communities</h2>
+              <p className="text-muted-foreground">Join or create public and private rooms with their own channels.</p>
             </div>
             <form onSubmit={handleCreateCommunity} className="flex gap-2">
               <Input 
@@ -424,22 +424,22 @@ export default function CommunityPage() {
           <ScrollArea className="h-full pr-4">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-20">
               {communities.map((comm) => (
-                <Card key={comm.id} className="overflow-hidden hover:border-primary/50 transition-all group">
-                  <div className="h-24 bg-gradient-to-br from-indigo-500/20 to-purple-500/20 w-full"></div>
+                <Card key={comm.id} className="overflow-hidden py-0 gap-0">
+                  <div className="h-28 bg-[url(/landing/hariri.webp)] bg-cover bg-[50%_85%]"></div>
                   <div className="p-6 relative">
-                    <div className="absolute -top-10 left-6 w-16 h-16 rounded-xl bg-background border-2 border-border flex items-center justify-center shadow-sm">
-                      <Users className="w-8 h-8 text-primary" />
+                    <div className="absolute -top-10 left-6 w-16 h-16 rounded-full bg-primary border-4 border-card flex items-center justify-center shadow-sm">
+                      <Users className="w-7 h-7 text-gold" />
                     </div>
                     <div className="mt-8">
-                      <h3 className="text-xl font-bold">{comm.name}</h3>
+                      <h3 className="text-2xl" dir="auto">{comm.name}</h3>
                       <p className="text-sm text-muted-foreground line-clamp-2 mt-1">{comm.description}</p>
                     </div>
                     <div className="flex flex-wrap gap-2 mt-4">
                       <div className="px-3 py-1 bg-secondary rounded-full text-xs flex items-center gap-1.5">
-                        <Hash className="w-3 h-3 text-emerald-500" /> general
+                        <Hash className="w-3 h-3 text-success" /> general
                       </div>
                       <div className="px-3 py-1 bg-secondary rounded-full text-xs flex items-center gap-1.5">
-                        <Mic className="w-3 h-3 text-purple-500" /> Voice Lounge
+                        <Mic className="w-3 h-3 text-honey" /> Voice Lounge
                       </div>
                     </div>
                     <Button className="w-full mt-6" variant="outline">Join Community</Button>

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import AuthShell from "@/components/layout/AuthShell";
 import { useAuth } from "@/lib/hooks/useAuth";
 import Link from "next/link";
 
@@ -29,48 +29,45 @@ export default function Login() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-[60vh]">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>Login to NovelNest</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-            <div>
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
-            {error && (
-              <div className="text-red-500 text-sm">{error}</div>
-            )}
-            <Button type="submit" className="w-full" disabled={isLoginLoading}>
-              {isLoginLoading ? "Logging in..." : "Login"}
-            </Button>
-          </form>
-          <div className="mt-4 text-center text-sm">
-            Don&apos;t have an account?{" "}
-            <Link href="/register" className="text-primary hover:underline">
-              Register
-            </Link>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+    <AuthShell painting="girl" title="Your chair is still warm." note="Sign in and pick up where you stopped.">
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <div className="space-y-2">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="h-12"
+            required
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="password">Password</Label>
+          <Input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="h-12"
+            required
+          />
+        </div>
+        {error && (
+          <p role="alert" className="p-3 rounded-lg bg-destructive/10 text-destructive text-sm font-medium">{error}</p>
+        )}
+        <Button type="submit" size="lg" className="w-full" disabled={isLoginLoading}>
+          {isLoginLoading ? "Signing in..." : "Sign in"}
+        </Button>
+      </form>
+      <p className="mt-8 text-muted-foreground">
+        New here?{" "}
+        <Link href="/register" className="font-semibold text-primary hover:underline underline-offset-4">
+          Create an account
+        </Link>
+      </p>
+    </AuthShell>
   );
 }

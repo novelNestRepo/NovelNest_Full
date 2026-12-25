@@ -5,6 +5,10 @@ import { useAuth } from '@/lib/hooks/useAuth';
 import Sidebar from '@/components/custom/Sidebar';
 import MobileNav from '@/components/custom/MobileNav';
 import Header from '@/components/custom/Header';
+import PageLoader from '@/components/custom/PageLoader';
+import { Button } from '@/components/ui/button';
+import { BookOpen } from 'lucide-react';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 /** True when Supabase has a session saved in this browser. */
@@ -40,13 +44,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   if (isLoading && (pathname !== '/' || hasSavedSession())) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        <PageLoader />
       </div>
     );
   }
 
-  // Define routes that are explicitly unauthenticated (login/register/check-email)
-  const isAuthRoute = ['/login', '/register', '/check-email', '/confirm-email'].includes(pathname);
+  // Define routes that are explicitly unauthenticated (sign in, sign up and email confirmation)
+  const isAuthRoute = ['/login', '/register', '/check-email', '/confirm-email', '/welcome'].includes(pathname);
 
   // If authenticated and not on an auth route, show Sidebar & Header
   if (isAuthenticated && !isAuthRoute) {
@@ -54,9 +58,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <>
         <Sidebar />
         <MobileNav />
-        <main className="md:ml-24 flex flex-col py-4 px-4 md:px-8 pb-24 md:pb-4 *:w-full h-screen overflow-x-hidden">
+        <main className="md:ml-24 flex flex-col pt-4 px-4 md:px-10 pb-28 md:pb-10 *:w-full *:max-w-[1360px] *:mx-auto h-dvh overflow-x-hidden">
           <Header />
-          <div key={pathname} className="animate-in fade-in zoom-in duration-500 flex-1">
+          <div key={pathname} className="nest-page flex-1">
             {children}
           </div>
         </main>
@@ -64,7 +68,23 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     );
   }
 
-  // Unauthenticated layout (Full screen, no sidebar)
+  // The landing and auth pages bring their own full-screen layout.
+  // Any other page a visitor can open gets a simple header.
+  if (pathname !== '/' && !isAuthRoute) {
+    return (
+      <main className="w-full max-w-[1360px] mx-auto min-h-screen px-4 md:px-10 pb-12">
+        <header className="flex items-center gap-2 py-5">
+          <Link href="/" className="mr-auto inline-flex items-center gap-2 font-serif text-xl">
+            <BookOpen className="w-6 h-6 max-[350px]:hidden" aria-hidden /> NovelNest
+          </Link>
+          <Button variant="ghost" className="px-2 sm:px-4" asChild><Link href="/login">Sign in</Link></Button>
+          <Button className="px-3 sm:px-4" asChild><Link href="/register">Get started</Link></Button>
+        </header>
+        <div className="nest-page">{children}</div>
+      </main>
+    );
+  }
+
   return (
     <main className="w-full min-h-screen">
       {children}

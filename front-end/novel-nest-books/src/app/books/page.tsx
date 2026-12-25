@@ -1,27 +1,23 @@
-// TODO: Reponsive.
-
 "use client";
 
-import React, { useState } from "react";
-import { Search, Plus, BookOpen } from "lucide-react";
+import React, { Suspense, useEffect, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { BookOpen, Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import Image from "next/image";
+import BookCover from "@/components/custom/BookCover";
+import PageLoader from "@/components/custom/PageLoader";
 import PageTitle from "@/components/custom/PageTitle";
 import { useBooks } from "@/lib/hooks/useBooks";
-import Link from "next/link";
 
-export default function Books() {
-  const [searchQuery, setSearchQuery] = useState("");
-  const { books, isLoading, createBook, isCreating } = useBooks();
+function Library() {
+  const query = useSearchParams().get("q") ?? "";
+  const [searchQuery, setSearchQuery] = useState(query);
+  const { books, isLoading, isCreating } = useBooks();
+
+  // The header search lands here with ?q=
+  useEffect(() => setSearchQuery(query), [query]);
 
   const filteredBooks = books.filter(
     (book: any) =>
@@ -29,79 +25,55 @@ export default function Books() {
       book.author?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  if (isLoading) {
-    return (
-      <>
-        <PageTitle title="Books" icon={<BookOpen />} />
-        <div className="flex items-center justify-center h-64">
-          <div className="text-muted-foreground">Loading books...</div>
-        </div>
-      </>
-    );
-  }
+  if (isLoading) return <PageLoader label="Fetching the books..." />;
 
   return (
     <>
-      <PageTitle title="Books" icon={<BookOpen />} />
-
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
-        <div className="relative w-full sm:w-auto">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+      <div className="flex flex-col sm:flex-row justify-between gap-3 mb-8">
+        <div className="relative w-full sm:max-w-sm">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground h-4 w-4" aria-hidden />
           <Input
-            placeholder="Search books..."
+            aria-label="Filter by title or author"
+            placeholder="Title or author"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full sm:w-[300px] bg-foreground/5 border-none rounded py-2 px-4 pl-10 text-sm outline-none focus-visible:ring-1 focus-visible:ring-primary/30"
+            className="pl-10"
           />
         </div>
-        <Button className="cursor-pointer w-full sm:w-auto" disabled={isCreating}>
-          <Plus className="h-4 w-4 mr-2" />
+        <Button className="h-11" disabled={isCreating}>
+          <Plus aria-hidden />
           {isCreating ? "Adding..." : "Add Book"}
         </Button>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-        {filteredBooks.length === 0 ? (
-          <div className="col-span-full text-center py-8 text-muted-foreground">
-            No books found
-          </div>
-        ) : (
-          filteredBooks.map((book: any) => (
-            <Card
-              key={book.id}
-              className="flex flex-col hover:ring-1 hover:ring-primary/30 gap-4 p-4 *:p-0"
-            >
-              <CardHeader>
-                <div className="aspect-[2/3] relative overflow-hidden rounded-lg mb-4">
-                  <Image
-                    src={book.coverImage || book.cover_url || book.coverUrl || "/placeholder-book.jpg"}
-                    alt={book.title || "Book cover"}
-                    className="object-cover w-full h-full"
-                    width="200"
-                    height="300"
-                  />
-                </div>
-                <CardTitle className="line-clamp-1">{book.title}</CardTitle>
-                <CardDescription>{book.author}</CardDescription>
-              </CardHeader>
-              <CardContent className="flex-grow">
-                <p className="text-sm text-muted-foreground line-clamp-3">
-                  {book.description}
-                </p>
-              </CardContent>
-              <CardFooter className="flex justify-between">
-                <span className="text-sm font-medium capitalize">
-                  {book.status || "unknown"}
-                </span>
-                <Button variant="link" className="cursor-pointer p-0" asChild>
-                  <Link href={`/books/${book.id}`}>
-                    View Details
-                  </Link>
-                </Button>
-              </CardFooter>
-            </Card>
-          ))
-        )}
-      </div>
+
+      {filteredBooks.length === 0 ? (
+        <p className="py-20 text-center text-lg text-muted-foreground">
+          {searchQuery ? "Nothing on the shelves matches that. Try another title or author." : "The shelves are empty for now."}
+        </p>
+      ) : (
+        <div className="nest-stagger grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-6 md:gap-x-9 gap-y-10">
+          {filteredBooks.map((book: any) => (
+            <Link key={book.id} href={`/books/${book.id}`} className="group block">
+              <BookCover title={book.title} author={book.author} src={book.coverImage || book.cover_url || book.coverUrl} />
+              <h2 className="mt-5 text-lg leading-snug line-clamp-2 group-hover:text-primary transition-colors" dir="auto">
+                {book.title}
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground line-clamp-1" dir="auto">{book.author}</p>
+            </Link>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+export default function Books() {
+  return (
+    <>
+      <PageTitle title="The library" icon={<BookOpen />} room="books" note="Arabic and English, free to read. Climb the ladder and pick one." />
+      <Suspense fallback={<PageLoader />}>
+        <Library />
+      </Suspense>
     </>
   );
 }

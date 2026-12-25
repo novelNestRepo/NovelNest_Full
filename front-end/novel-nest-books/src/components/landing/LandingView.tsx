@@ -2,7 +2,6 @@
 
 import React, { useRef } from "react";
 import Link from "next/link";
-import { Amiri, Young_Serif } from "next/font/google";
 import { ArrowRight, BookOpen } from "lucide-react";
 import HeroScene from "./HeroScene";
 import HistoryBook from "./HistoryBook";
@@ -11,15 +10,12 @@ import Rooms from "./Rooms";
 import { useLandingMotion } from "@/lib/hooks/useLandingMotion";
 import "./landing.css";
 
-const display = Young_Serif({ weight: "400", subsets: ["latin"], variable: "--nn-display" });
-const arabic = Amiri({ weight: ["400", "700"], subsets: ["arabic"], variable: "--nn-arabic" });
-
 export default function LandingView() {
   const root = useRef<HTMLDivElement>(null);
   useLandingMotion(root);
 
   return (
-    <div ref={root} className={`nn ${display.variable} ${arabic.variable}`}>
+    <div ref={root} className="nn">
       <header className="nn-header">
         <Link href="/" className="nn-logo"><BookOpen aria-hidden /> NovelNest</Link>
         <nav aria-label="Main">

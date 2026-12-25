@@ -8,6 +8,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { MessageSquare, X, Send, Bot, User } from 'lucide-react';
 import { motion, AnimatePresence, useDragControls } from 'framer-motion';
 import Image from 'next/image';
+import { useAuth } from '@/lib/hooks/useAuth';
 import ReactMarkdown from 'react-markdown';
 
 type Message = {
@@ -16,6 +17,7 @@ type Message = {
 };
 
 export default function ChatBot() {
+  const { isAuthenticated } = useAuth(); // signed-in phones have a tab bar to stay clear of
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     { role: 'assistant', content: "Hi there! I'm NestBot... I can help you navigate NovelNest or recommend some great books we have available. How can I help?" }
@@ -74,7 +76,7 @@ export default function ChatBot() {
 
   return (
     <motion.div 
-      className="fixed bottom-6 right-6 z-50 flex flex-col items-end"
+      className={`fixed right-4 md:right-6 md:bottom-6 z-40 flex flex-col items-end ${isAuthenticated ? 'bottom-[88px]' : 'bottom-4'}`}
       drag={!isMobile}
       dragControls={dragControls}
       dragListener={false}
@@ -89,24 +91,24 @@ export default function ChatBot() {
             transition={{ duration: 0.2 }}
             className="mb-4"
           >
-            <Card className="w-80 sm:w-96 h-[500px] max-h-[80vh] flex flex-col bg-background/80 backdrop-blur-xl border-white/20 shadow-2xl overflow-hidden">
+            <Card className="w-[calc(100vw-32px)] sm:w-96 h-[520px] max-h-[calc(100dvh-190px)] flex flex-col py-0 gap-0 shadow-2xl overflow-hidden">
               {/* Header */}
               <div 
-                className={`flex items-center justify-between p-4 bg-primary/10 border-b border-white/10 ${!isMobile ? 'cursor-move' : ''}`}
+                className={`flex items-center justify-between nest-leather p-4 text-[#fbeed6] ${!isMobile ? 'cursor-move' : ''}`}
                 onPointerDown={(e) => {
                   if (!isMobile) dragControls.start(e);
                 }}
               >
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-full flex items-center justify-center overflow-hidden">
-                    <Image src="/novelnest.png" alt="NestBot" width={32} height={32} className="object-cover" />
+                  <div className="w-10 h-10 rounded-full bg-[#fffaf0] flex items-center justify-center overflow-hidden">
+                    <Image src="/novelnest.png" alt="NestBot" width={36} height={29} />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-sm">NestBot</h3>
-                    <p className="text-[10px] text-emerald-400 font-medium">Online</p>
+                    <h3 className="text-lg leading-tight">NestBot</h3>
+                    <p className="text-xs text-gold font-medium">Online</p>
                   </div>
                 </div>
-                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={() => setIsOpen(false)}>
+                <Button variant="ghost" size="icon" aria-label="Close NestBot" className="rounded-full" onClick={() => setIsOpen(false)}>
                   <X className="w-4 h-4" />
                 </Button>
               </div>
@@ -126,7 +128,7 @@ export default function ChatBot() {
                       </div>
                       <div className={`text-sm p-3 rounded-2xl max-w-[80%] leading-relaxed overflow-hidden ${msg.role === 'user'
                           ? 'bg-primary text-primary-foreground rounded-tr-sm'
-                          : 'bg-muted rounded-tl-sm border border-white/5'
+                          : 'bg-muted rounded-tl-sm border border-border'
                         }`}>
                         {msg.role === 'user' ? (
                           <div dir="auto">{msg.content}</div>
@@ -157,7 +159,7 @@ export default function ChatBot() {
                       <div className="w-6 h-6 rounded-full flex items-center justify-center overflow-hidden shrink-0 mt-1">
                         <Image src="/novelnest.png" alt="NestBot" width={24} height={24} />
                       </div>
-                      <div className="text-sm p-3 rounded-2xl bg-muted rounded-tl-sm border border-white/5 flex gap-1 items-center">
+                      <div className="text-sm p-3 rounded-2xl bg-muted rounded-tl-sm border border-border flex gap-1 items-center">
                         <span className="w-1.5 h-1.5 rounded-full bg-primary/50 animate-bounce" style={{ animationDelay: '0ms' }} />
                         <span className="w-1.5 h-1.5 rounded-full bg-primary/50 animate-bounce" style={{ animationDelay: '150ms' }} />
                         <span className="w-1.5 h-1.5 rounded-full bg-primary/50 animate-bounce" style={{ animationDelay: '300ms' }} />
@@ -169,15 +171,15 @@ export default function ChatBot() {
               </div>
 
               {/* Input Area */}
-              <form onSubmit={sendMessage} className="p-3 bg-background border-t border-white/10 flex gap-2">
+              <form onSubmit={sendMessage} className="p-3 bg-background border-t border-border flex gap-2">
                 <Input
                   placeholder="Ask for a book recommendation..."
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  className="bg-muted/50 border-white/10 rounded-full text-sm"
+                  className="rounded-full px-4 text-sm"
                   disabled={isLoading}
                 />
-                <Button type="submit" size="icon" className="rounded-full shrink-0" disabled={!input.trim() || isLoading}>
+                <Button type="submit" size="icon" aria-label="Send" className="rounded-full size-11 shrink-0" disabled={!input.trim() || isLoading}>
                   <Send className="w-4 h-4" />
                 </Button>
               </form>
@@ -190,10 +192,11 @@ export default function ChatBot() {
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         onClick={() => setIsOpen(!isOpen)}
+        aria-label={isOpen ? 'Close NestBot' : 'Ask NestBot'}
         onPointerDown={(e) => {
           if (!isMobile) dragControls.start(e);
         }}
-        className={`w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-xl flex items-center justify-center hover:bg-primary/90 transition-colors border-2 border-white/10 ${!isMobile ? 'cursor-move' : ''}`}
+        className={`w-14 h-14 rounded-full bg-primary text-gold shadow-xl flex items-center justify-center hover:bg-primary/90 transition-colors border-2 border-gold ${!isMobile ? 'cursor-move' : ''}`}
       >
         {isOpen ? <X className="w-6 h-6" /> : <MessageSquare className="w-6 h-6" />}
       </motion.button>

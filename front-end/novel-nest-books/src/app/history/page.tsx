@@ -1,5 +1,4 @@
 // TODO: Handle dynamic data.
-// TODO: Reponsive.
 
 "use client";
 
@@ -29,47 +28,47 @@ const History = () => {
 
   return (
     <>
-      <PageTitle title="Reading History" icon={<Clock />} />
+      <PageTitle title="Reading history" icon={<Clock />} room="history" note="Every page you have turned so far." />
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-10">
         <Card>
-          <CardContent className="p-4 flex flex-col items-center justify-center">
-            <h2 className="text-3xl font-bold text-primary">18,456</h2>
-            <p className="text-muted-foreground text-sm">Total minutes read</p>
+          <CardContent className="px-6">
+            <h2 className="text-5xl text-primary tracking-tight">18,456</h2>
+            <p className="text-muted-foreground mt-1">Total minutes read</p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="p-4 flex flex-col items-center justify-center">
-            <h2 className="text-3xl font-bold text-primary">52</h2>
-            <p className="text-muted-foreground text-sm">Books completed</p>
+          <CardContent className="px-6">
+            <h2 className="text-5xl text-primary tracking-tight">52</h2>
+            <p className="text-muted-foreground mt-1">Books completed</p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="p-4 flex flex-col items-center justify-center">
-            <h2 className="text-3xl font-bold text-primary">245</h2>
-            <p className="text-muted-foreground text-sm">Reading days streak</p>
+          <CardContent className="px-6">
+            <h2 className="text-5xl text-primary tracking-tight">245</h2>
+            <p className="text-muted-foreground mt-1">Reading days streak</p>
           </CardContent>
         </Card>
       </div>
 
       {/* View Switcher */}
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-2xl font-semibold">Reading Stats</h2>
-        <div className="bg-white rounded-lg border p-1 inline-flex">
+        <h2 className="text-2xl">Reading Stats</h2>
+        <div className="bg-muted rounded-xl p-1 inline-flex">
           <button
-            className={`px-3 py-1 text-sm rounded ${
-              view === "timeline" ? "bg-primary text-white" : ""
+            className={`px-4 py-2 text-sm font-medium rounded-lg cursor-pointer transition-colors ${
+              view === "timeline" ? "bg-card text-primary shadow-sm" : ""
             }`}
             onClick={() => setView("timeline")}
           >
             Timeline
           </button>
           <button
-            className={`px-3 py-1 text-sm rounded ${
-              view === "stats" ? "bg-primary text-white" : ""
+            className={`px-4 py-2 text-sm font-medium rounded-lg cursor-pointer transition-colors ${
+              view === "stats" ? "bg-card text-primary shadow-sm" : ""
             }`}
             onClick={() => setView("stats")}
           >
@@ -83,7 +82,7 @@ const History = () => {
         <CardContent className="p-4">
           <Table>
             <TableHeader>
-              <TableRow className="hover:bg-white">
+              <TableRow>
                 <TableHead>Date</TableHead>
                 <TableHead>Title</TableHead>
                 <TableHead>Pages Read</TableHead>

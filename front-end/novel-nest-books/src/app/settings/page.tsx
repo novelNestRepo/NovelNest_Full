@@ -101,11 +101,11 @@ export default function Settings() {
     <>
       <PageTitle title="Settings" icon={<SettingsIcon />} />
 
-      <div className="space-y-4 max-w-3xl">
-        {/* Profile Settings */}
+      <div className="space-y-6 max-w-3xl">
+        {/* Profile */}
         <Card>
           <CardHeader>
-            <CardTitle>Profile Settings</CardTitle>
+            <CardTitle>Profile</CardTitle>
             <CardDescription>
               Manage your account information and preferences
             </CardDescription>
@@ -134,7 +134,7 @@ export default function Settings() {
                 />
               </div>
               <div className="space-y-1">
-                <h3 className="font-medium">Profile Picture</h3>
+                <h3 className="text-lg">Profile picture</h3>
                 <p className="text-sm text-muted-foreground">
                   Click the avatar to upload a new photo. Max 2MB.
                 </p>
@@ -200,10 +200,10 @@ export default function Settings() {
           </CardContent>
         </Card>
 
-        {/* Notification Settings */}
+        {/* Notifications */}
         <Card>
           <CardHeader>
-            <CardTitle>Notification Settings</CardTitle>
+            <CardTitle>Notifications</CardTitle>
             <CardDescription>
               Configure how you want to receive notifications
             </CardDescription>
@@ -224,12 +224,12 @@ export default function Settings() {
           </CardContent>
         </Card>
 
-        {/* Danger Zone */}
+        {/* Leaving */}
         <Card className="border-destructive mb-4">
           <CardHeader>
-            <CardTitle className="text-destructive">Danger Zone</CardTitle>
+            <CardTitle className="text-destructive">Leaving</CardTitle>
             <CardDescription>
-              Irreversible and destructive actions
+              This cannot be undone
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">

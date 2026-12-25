@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import io from "socket.io-client";
 import { useParams, useRouter } from "next/navigation";
 import { MessagesSquare, Mic, MicOff, Users } from "lucide-react";
+import PageLoader from "@/components/custom/PageLoader";
 import PageTitle from "@/components/custom/PageTitle";
 // import { useVoiceChannel, useVoiceChannelActions } from "@/lib/hooks/useVoiceChannels";
 import { useQuery } from "@tanstack/react-query";
@@ -281,10 +282,9 @@ const VoiceChannelRoom = () => {
     }
   };
 
-  if (authLoading) return <div>Loading...</div>;
-  if (!user) return null;
-  if (isLoading) return <div>Loading channel...</div>;
-  if (!channel) return <div>Channel not found</div>;
+  if (authLoading || !user) return <PageLoader />;
+  if (isLoading) return <PageLoader />;
+  if (!channel) return <p className="py-20 text-center text-lg text-muted-foreground">We can&rsquo;t find that room.</p>;
 
   return (
     <>
@@ -292,13 +292,13 @@ const VoiceChannelRoom = () => {
 
       <div className="space-y-6">
         {/* Channel Info */}
-        <div className="p-4 border rounded-lg">
-          <h2 className="text-xl font-semibold">{channel.name}</h2>
+        <div className="p-6 border rounded-2xl bg-card">
+          <h2 className="text-3xl">{channel.name}</h2>
           {channel.description && (
-            <p className="text-gray-600 mt-1">{channel.description}</p>
+            <p className="text-muted-foreground mt-1">{channel.description}</p>
           )}
           
-          <div className="flex items-center gap-4 mt-3 text-sm text-gray-500">
+          <div className="flex items-center gap-4 mt-3 text-sm text-muted-foreground">
             <span className="flex items-center gap-1">
               <Users className="w-4 h-4" />
               {isChannelMember ? '1' : '0'} members
@@ -311,7 +311,7 @@ const VoiceChannelRoom = () => {
         </div>
 
         {error && (
-          <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700">
+          <div className="p-3 bg-destructive/10 border border-destructive/30 rounded-lg text-destructive">
             {error}
           </div>
         )}
@@ -325,7 +325,7 @@ const VoiceChannelRoom = () => {
           <div className="space-y-4">
             {/* Voice Controls */}
             {!inVoice ? (
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button onClick={handleJoinVoice} disabled={connectingVoice}>
                   {connectingVoice ? "Connecting..." : "Join Voice Chat"}
                 </Button>
@@ -352,16 +352,16 @@ const VoiceChannelRoom = () => {
                 </div>
 
                 {/* Voice Users List */}
-                <div className="p-4 bg-gray-50 rounded-lg">
-                  <h3 className="font-medium mb-3">Voice Participants ({voiceUsers.length})</h3>
+                <div className="p-6 bg-card border rounded-2xl">
+                  <h3 className="text-xl mb-3">Voice Participants ({voiceUsers.length})</h3>
                   <div className="space-y-2">
                     {voiceUsers.map((voiceUser) => (
                       <div key={voiceUser.userId} className="flex items-center gap-2">
                         <div className="flex items-center gap-2">
                           {voiceUser.isMuted ? (
-                            <MicOff className="w-4 h-4 text-red-500" />
+                            <MicOff className="w-4 h-4 text-destructive" />
                           ) : (
-                            <Mic className="w-4 h-4 text-green-500" />
+                            <Mic className="w-4 h-4 text-success" />
                           )}
                           <span className="text-sm">
                             {voiceUser.userId === user?.id ? "You" : voiceUser.userId}

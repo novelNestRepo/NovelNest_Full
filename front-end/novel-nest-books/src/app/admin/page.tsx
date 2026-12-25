@@ -40,72 +40,72 @@ const SOURCES = [
     name: "Open Library",
     icon: Library,
     description: "Subjects API — 12K+ Arabic works with covers",
-    color: "text-blue-500",
-    bg: "bg-blue-500/10",
-    border: "border-blue-500/30",
+    color: "text-primary",
+    bg: "bg-primary/10",
+    border: "border-primary/30",
   },
   {
     id: "ktobati",
     name: "Ktobati",
     icon: BookMarked,
     description: "Arabic books portal with PDF downloads",
-    color: "text-emerald-500",
-    bg: "bg-emerald-500/10",
-    border: "border-emerald-500/30",
+    color: "text-primary",
+    bg: "bg-primary/10",
+    border: "border-primary/30",
   },
   {
     id: "gutenberg",
     name: "Project Gutenberg",
     icon: BookOpen,
     description: "Public domain classics, highly reliable",
-    color: "text-amber-500",
-    bg: "bg-amber-500/10",
-    border: "border-amber-500/30",
+    color: "text-primary",
+    bg: "bg-primary/10",
+    border: "border-primary/30",
   },
   {
     id: "googlebooks",
     name: "Google Books",
     icon: Globe,
     description: "Massive catalog with preview links",
-    color: "text-red-500",
-    bg: "bg-red-500/10",
-    border: "border-red-500/30",
+    color: "text-primary",
+    bg: "bg-primary/10",
+    border: "border-primary/30",
   },
   {
     id: "archiveorg",
     name: "Archive.org",
     icon: Database,
     description: "Massive public domain digital library",
-    color: "text-slate-500",
-    bg: "bg-slate-500/10",
-    border: "border-slate-500/30",
+    color: "text-primary",
+    bg: "bg-primary/10",
+    border: "border-primary/30",
   },
   {
     id: "hindawi",
     name: "Hindawi Foundation",
     icon: BookMarked,
     description: "High quality free Arabic literature",
-    color: "text-teal-500",
-    bg: "bg-teal-500/10",
-    border: "border-teal-500/30",
+    color: "text-primary",
+    bg: "bg-primary/10",
+    border: "border-primary/30",
   },
   {
     id: "doab",
     name: "DOAB",
     icon: Library,
     description: "Directory of Open Access Books",
-    color: "text-indigo-500",
-    bg: "bg-indigo-500/10",
-    border: "border-indigo-500/30",
+    color: "text-primary",
+    bg: "bg-primary/10",
+    border: "border-primary/30",
   },
   {
     id: "standardebooks",
     name: "Standard Ebooks",
     icon: Sparkles,
     description: "Carefully formatted public domain ebooks",
-    color: "text-fuchsia-500",
-    bg: "bg-fuchsia-500/10",
-    border: "border-fuchsia-500/30",
+    color: "text-primary",
+    bg: "bg-primary/10",
+    border: "border-primary/30",
   },
 ];
 
@@ -139,7 +139,7 @@ function ScrapingAnimation({
   }, []);
 
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-8 text-white transition-all duration-500">
+    <div className="relative overflow-hidden rounded-2xl bg-night p-8 text-white transition-all duration-500">
       {/* Background animated grid */}
       <div className="absolute inset-0 opacity-10">
         <div
@@ -155,11 +155,11 @@ function ScrapingAnimation({
         {/* Header */}
         <div className="flex items-center gap-3">
           <div className="relative">
-            <Zap className="w-8 h-8 text-yellow-400 animate-pulse" />
+            <Zap className="w-8 h-8 text-gold animate-pulse" />
           </div>
           <div>
-            <h3 className="text-xl font-bold">Parallel Scraping in Progress</h3>
-            <p className="text-sm text-slate-400">
+            <h3 className="text-2xl">Parallel Scraping in Progress</h3>
+            <p className="text-sm text-[#cdb5a6]">
               Running independent workers across {total} domains
             </p>
           </div>
@@ -196,12 +196,12 @@ function ScrapingAnimation({
                 <div className="flex items-center justify-between z-10">
                   <div className="flex items-center gap-3">
                     <div className="relative">
-                      <Icon className={`w-5 h-5 ${isCompleted ? 'text-emerald-400' : isFailed ? 'text-red-400' : src.color}`} />
-                      {isWorking && <div className={`absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-green-400 animate-ping`} />}
+                      <Icon className={`w-5 h-5 ${isCompleted ? 'text-emerald-400' : isFailed ? 'text-red-400' : 'text-gold'}`} />
+                      {isWorking && <div className={`absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-gold animate-ping`} />}
                     </div>
                     <div>
                       <p className="font-medium text-sm">{src.name}</p>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-[#cdb5a6]">
                         {isCompleted ? "Worker finished successfully" : isFailed ? "Worker failed" : `Fetching batch${dots}`}
                       </p>
                     </div>
@@ -212,7 +212,7 @@ function ScrapingAnimation({
                     ) : isFailed ? (
                       <XCircle className="w-5 h-5 text-red-400" />
                     ) : (
-                      <Loader2 className="w-5 h-5 animate-spin text-slate-400" />
+                      <Loader2 className="w-5 h-5 animate-spin text-[#cdb5a6]" />
                     )}
                   </div>
                 </div>
@@ -220,7 +220,7 @@ function ScrapingAnimation({
                 {/* Inner linear progress indicator for active workers */}
                 {isWorking && (
                   <div className="w-full h-1 bg-white/10 rounded-full mt-3 overflow-hidden z-10">
-                    <div className="h-full bg-gradient-to-r from-blue-400 to-indigo-400 animate-[indeterminate_1.5s_infinite_linear]" style={{ width: "50%", transformOrigin: "0% 50%" }} />
+                    <div className="h-full bg-gold animate-[indeterminate_1.5s_infinite_linear]" style={{ width: "50%", transformOrigin: "0% 50%" }} />
                   </div>
                 )}
               </div>
@@ -232,11 +232,11 @@ function ScrapingAnimation({
         <div className="space-y-2 mt-4">
           <div className="h-2 bg-white/10 rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-blue-500 via-emerald-500 to-purple-500 rounded-full transition-all duration-1000 ease-out"
+              className="h-full bg-gold rounded-full transition-all duration-1000 ease-out"
               style={{ width: `${progress}%` }}
             />
           </div>
-          <div className="flex justify-between text-xs text-slate-400">
+          <div className="flex justify-between text-xs text-[#cdb5a6]">
             <span>{finished} of {total} workers finished</span>
             <span>{Math.round(progress)}%</span>
           </div>
@@ -378,7 +378,7 @@ export default function AdminDashboard() {
     return (
       <div className="flex flex-col items-center justify-center h-[70vh] space-y-4">
         <ShieldAlert className="w-16 h-16 text-destructive" />
-        <h1 className="text-2xl font-bold">Admin Access Required</h1>
+        <h1 className="text-3xl">Admin Access Required</h1>
         <p className="text-muted-foreground">
           You do not have permission to view this page.
         </p>
@@ -394,9 +394,9 @@ export default function AdminDashboard() {
       <div className="grid gap-6">
         {/* ─── Owner Controls (Only visible to 'owner') ─── */}
         {user?.role === 'owner' && (
-          <Card className="overflow-hidden border-yellow-500/30">
-            <CardHeader className="bg-gradient-to-r from-yellow-500/10 to-transparent">
-              <CardTitle className="flex items-center gap-2 text-yellow-500">
+          <Card className="overflow-hidden border-gold">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-honey">
                 <Lock className="w-5 h-5" />
                 Owner Controls
               </CardTitle>
@@ -405,7 +405,7 @@ export default function AdminDashboard() {
               </CardDescription>
             </CardHeader>
             <CardContent className="pt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="flex items-center justify-between p-4 border rounded-xl bg-background/50">
+              <div className="flex items-center justify-between p-4 border rounded-xl bg-card">
                 <div className="space-y-0.5">
                   <Label>Allow Public Registration</Label>
                   <p className="text-xs text-muted-foreground">Enable or disable new signups</p>
@@ -415,7 +415,7 @@ export default function AdminDashboard() {
                   onCheckedChange={() => toggleSetting('allowRegistration')}
                 />
               </div>
-              <div className="flex items-center justify-between p-4 border rounded-xl bg-background/50">
+              <div className="flex items-center justify-between p-4 border rounded-xl bg-card">
                 <div className="space-y-0.5">
                   <Label>Enable Voice Channels</Label>
                   <p className="text-xs text-muted-foreground">Toggle WebRTC voice features globally</p>
@@ -451,7 +451,7 @@ export default function AdminDashboard() {
         {/* ─── Scraper Controls ─── */}
         {!loading && (
           <Card className="overflow-hidden">
-            <CardHeader className="bg-gradient-to-r from-primary/5 to-transparent">
+            <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Database className="w-5 h-5" />
                 Multi-Source Book Scraper
@@ -465,7 +465,7 @@ export default function AdminDashboard() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Search Query */}
                 <div className="space-y-2">
-                  <Label className="text-xs uppercase font-semibold tracking-wider text-muted-foreground">
+                  <Label>
                     Search Query
                   </Label>
                   <div className="relative">
@@ -482,7 +482,7 @@ export default function AdminDashboard() {
                 {/* Filters */}
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label className="text-xs uppercase font-semibold tracking-wider text-muted-foreground">
+                    <Label>
                       Limit (per source)
                     </Label>
                     <Input
@@ -495,7 +495,7 @@ export default function AdminDashboard() {
                     />
                   </div>
                   <div className="space-y-2 flex flex-col justify-center">
-                    <Label className="text-xs uppercase font-semibold tracking-wider text-muted-foreground mb-2">
+                    <Label className=" mb-2">
                       PDF Filter
                     </Label>
                     <div className="flex items-center space-x-2">
@@ -512,7 +512,7 @@ export default function AdminDashboard() {
 
               {/* Source Selector */}
               <div className="space-y-2">
-                <Label className="text-xs uppercase font-semibold tracking-wider text-muted-foreground">
+                <Label>
                   Select Sources
                 </Label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -587,7 +587,7 @@ export default function AdminDashboard() {
                   className={`transition-all duration-300 ${
                     r.error && r.count === 0
                       ? "border-destructive/30 bg-destructive/5"
-                      : "border-emerald-500/20 bg-emerald-500/5"
+                      : "border-success/30 bg-success/5"
                   }`}
                   style={{ animationDelay: `${idx * 100}ms` }}
                 >
@@ -597,10 +597,10 @@ export default function AdminDashboard() {
                       {r.error && r.count === 0 ? (
                         <XCircle className="w-5 h-5 text-destructive" />
                       ) : (
-                        <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+                        <CheckCircle2 className="w-5 h-5 text-success" />
                       )}
                     </div>
-                    <p className="text-3xl font-bold">{r.count}</p>
+                    <p className="font-serif text-4xl">{r.count}</p>
                     <p className="text-xs text-muted-foreground mt-1">
                       {r.error && r.count === 0
                         ? `Error: ${r.error}`

@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import PageTitle from '@/components/custom/PageTitle';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Loader2, CheckCircle2, XCircle, Timer, Gift, BrainCircuit } from 'lucide-react';
+import PageLoader from '@/components/custom/PageLoader';
+import { CheckCircle2, XCircle, Timer, Gift, BrainCircuit } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
@@ -134,10 +135,7 @@ export default function TriviaChallengePage() {
 
   if (loading) {
     return (
-      <div className="h-full flex flex-col items-center justify-center space-y-4">
-        <Loader2 className="w-12 h-12 animate-spin text-primary" />
-        <h2 className="text-xl font-medium animate-pulse">Generating custom challenge via Mistral AI...</h2>
-      </div>
+      <PageLoader label="Writing your questions..." />
     );
   }
 
@@ -146,15 +144,15 @@ export default function TriviaChallengePage() {
     return (
       <div className="h-full flex flex-col space-y-6">
         <PageTitle title="Challenge Complete" icon={<BrainCircuit size={24} />} />
-        <Card className="max-w-2xl mx-auto w-full p-8 text-center space-y-6 bg-background/60 backdrop-blur-sm border-white/5">
-          <h2 className="text-4xl font-bold font-serif mb-2">Final Score: {score}/{questions.length}</h2>
+        <Card className="max-w-2xl mx-auto w-full p-8 text-center space-y-6 bg-card border-border">
+          <h2 className="text-4xl font-serif mb-2">Final Score: {score}/{questions.length}</h2>
           
           {perfectScore ? (
             <div className="space-y-6">
-              <div className="w-20 h-20 bg-green-500/20 text-green-500 rounded-full flex items-center justify-center mx-auto">
+              <div className="w-20 h-20 bg-success/15 text-success rounded-full flex items-center justify-center mx-auto">
                 <Gift className="w-10 h-10" />
               </div>
-              <h3 className="text-2xl text-green-400 font-medium">Flawless Victory!</h3>
+              <h3 className="text-2xl text-success">Every single one.</h3>
               <p className="text-muted-foreground">You are a true literature master. Claim your free book below.</p>
               
               <div className="space-y-4 pt-4 text-left">
@@ -167,7 +165,7 @@ export default function TriviaChallengePage() {
                 <Button 
                   onClick={handleClaim} 
                   disabled={claiming} 
-                  className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white border-0"
+                  className="w-full"
                 >
                   {claiming ? 'Processing...' : 'Claim My Book!'}
                 </Button>
@@ -175,10 +173,10 @@ export default function TriviaChallengePage() {
             </div>
           ) : (
             <div className="space-y-6">
-              <div className="w-20 h-20 bg-red-500/20 text-red-500 rounded-full flex items-center justify-center mx-auto">
+              <div className="w-20 h-20 bg-destructive/10 text-destructive rounded-full flex items-center justify-center mx-auto">
                 <XCircle className="w-10 h-10" />
               </div>
-              <h3 className="text-2xl text-red-400 font-medium">Not quite there.</h3>
+              <h3 className="text-2xl text-destructive">Not quite there.</h3>
               <p className="text-muted-foreground">You need a perfect score (10/10) to claim the prize. Try again later!</p>
               <Button onClick={() => router.push('/playground/trivia')} variant="outline" className="mt-4">
                 Return to Lobby
@@ -197,27 +195,27 @@ export default function TriviaChallengePage() {
     <div className="h-full flex flex-col space-y-6 max-w-4xl mx-auto">
       <div className="flex items-center justify-between">
         <PageTitle title={`Question ${currentIndex + 1} of ${questions.length}`} icon={<BrainCircuit size={24} />} />
-        <div className="flex items-center space-x-2 text-xl font-mono bg-background/50 px-4 py-2 rounded-lg border border-white/10">
-          <Timer className={timeLeft < 60 ? "text-red-500 animate-pulse" : "text-muted-foreground"} />
-          <span className={timeLeft < 60 ? "text-red-500" : ""}>{formatTime(timeLeft)}</span>
+        <div className="flex items-center space-x-2 text-xl font-serif tabular-nums bg-card px-4 py-2 rounded-lg border border-border">
+          <Timer className={timeLeft < 60 ? "text-destructive animate-pulse" : "text-muted-foreground"} />
+          <span className={timeLeft < 60 ? "text-destructive" : ""}>{formatTime(timeLeft)}</span>
         </div>
       </div>
 
-      <Card className="p-8 bg-background/60 backdrop-blur-md border-white/10 shadow-2xl relative overflow-hidden">
-        <h2 className="text-2xl font-medium mb-8 leading-relaxed">
+      <Card className="p-6 sm:p-10 ">
+        <h2 className="text-2xl md:text-3xl leading-snug" dir="auto">
           {currentQ.question}
         </h2>
 
         <div className="space-y-4">
           {currentQ.options.map((opt, i) => {
-            let btnClass = "w-full justify-start text-left h-auto py-4 px-6 text-lg whitespace-normal";
+            let btnClass = "w-full justify-start text-left h-auto py-4 px-5 text-base sm:text-lg font-medium whitespace-normal";
             let variant: "default" | "outline" | "secondary" = "outline";
             
             if (showExplanation) {
               if (opt === currentQ.correctAnswer) {
-                btnClass += " bg-green-500/20 border-green-500/50 text-green-400";
+                btnClass += " bg-success/15 border-success text-success";
               } else if (opt === selectedAnswer) {
-                btnClass += " bg-red-500/20 border-red-500/50 text-red-400";
+                btnClass += " bg-destructive/10 border-destructive text-destructive";
               }
             } else if (selectedAnswer === opt) {
               variant = "default";
@@ -232,15 +230,15 @@ export default function TriviaChallengePage() {
                 disabled={showExplanation && opt !== selectedAnswer && opt !== currentQ.correctAnswer}
               >
                 {opt}
-                {showExplanation && opt === currentQ.correctAnswer && <CheckCircle2 className="ml-auto w-5 h-5 text-green-500" />}
-                {showExplanation && opt === selectedAnswer && opt !== currentQ.correctAnswer && <XCircle className="ml-auto w-5 h-5 text-red-500" />}
+                {showExplanation && opt === currentQ.correctAnswer && <CheckCircle2 className="ml-auto w-5 h-5 text-success" />}
+                {showExplanation && opt === selectedAnswer && opt !== currentQ.correctAnswer && <XCircle className="ml-auto w-5 h-5 text-destructive" />}
               </Button>
             );
           })}
         </div>
 
         {showExplanation && (
-          <div className="mt-8 p-6 bg-primary/10 rounded-xl border border-primary/20 animate-in slide-in-from-bottom-4">
+          <div className="p-6 bg-primary/5 rounded-xl border border-primary/20 animate-in slide-in-from-bottom-4">
             <h4 className="font-semibold text-primary mb-2">Explanation</h4>
             <p className="text-muted-foreground leading-relaxed">{currentQ.explanation}</p>
             

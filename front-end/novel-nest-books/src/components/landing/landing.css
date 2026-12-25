@@ -333,6 +333,15 @@
   .nn-bird { left: 30%; }
 }
 
+/* Tablets: keep the headline on the first screen, and the chat bubbles apart */
+@media (min-width: 761px) and (max-width: 1200px) and (max-height: 860px) {
+  .nn-hero { height: min(calc(var(--u) * 760), 54svh); }
+}
+@media (min-width: 761px) and (max-width: 960px) {
+  .nn-say { left: 10px; padding: 8px 11px; font-size: 0.78rem; white-space: nowrap; }
+  .nn-say-b { left: auto; right: 10px; }
+}
+
 @media (max-width: 350px) {
   .nn-header .nn-logo svg { display: none; }
 }

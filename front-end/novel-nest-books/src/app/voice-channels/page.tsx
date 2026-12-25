@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import PageLoader from "@/components/custom/PageLoader";
 import PageTitle from "@/components/custom/PageTitle";
 import { MessagesSquare, Plus, Users, Mic } from "lucide-react";
 // import { useVoiceChannels } from "@/lib/hooks/useVoiceChannels";
@@ -48,9 +49,8 @@ const VoiceChannels = () => {
     }
   }, [user, authLoading, router]);
 
-  if (authLoading) return <div>Loading...</div>;
-  if (!user) return null;
-  if (isLoading) return <div>Loading channels...</div>;
+  if (authLoading || !user) return <PageLoader />;
+  if (isLoading) return <PageLoader />;
 
   return (
     <>
@@ -64,7 +64,7 @@ const VoiceChannels = () => {
       </div>
 
       {showCreateForm && (
-        <form onSubmit={handleCreateChannel} className="mb-6 p-4 border rounded-lg">
+        <form onSubmit={handleCreateChannel} className="mb-6 p-6 border rounded-2xl bg-card">
           <div className="space-y-4">
             <Input
               placeholder="Channel name"
@@ -93,15 +93,15 @@ const VoiceChannels = () => {
         {channels?.map((channel: any) => (
           <div
             key={channel.id}
-            className="p-4 bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow"
+            className="p-6 bg-card rounded-2xl border"
           >
             <div className="flex items-center justify-between">
               <div className="flex-1">
-                <h3 className="text-lg font-medium">{channel.name}</h3>
+                <h3 className="text-2xl">{channel.name}</h3>
                 {channel.description && (
-                  <p className="text-sm text-gray-600 mb-2">{channel.description}</p>
+                  <p className="text-sm text-muted-foreground mb-2">{channel.description}</p>
                 )}
-                <div className="flex items-center gap-4 text-sm text-gray-500">
+                <div className="flex items-center gap-4 text-sm text-muted-foreground">
                   <span className="flex items-center gap-1">
                     <Users className="w-4 h-4" />
                     0 members
@@ -112,12 +112,13 @@ const VoiceChannels = () => {
                   </span>
                 </div>
               </div>
-              <Button>
+              <Button asChild>
                 <Link href={`/voice-channel/${channel.id}`}>Join Channel</Link>
               </Button>
             </div>
           </div>
         ))}
+        {!channels?.length && <p className="py-16 text-center text-muted-foreground">No voice rooms are open right now.</p>}
       </div>
     </>
   );

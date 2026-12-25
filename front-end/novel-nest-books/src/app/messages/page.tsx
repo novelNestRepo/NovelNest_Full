@@ -1,12 +1,9 @@
-// TODO: Whole page 😅.
-
 "use client";
 
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { supabase } from "@/lib/supabase";
 import { RealtimeChannel } from "@supabase/supabase-js";
@@ -32,6 +29,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Channel, Message } from "@/lib/types";
+import PageLoader from "@/components/custom/PageLoader";
 import PageTitle from "@/components/custom/PageTitle";
 import { useChannels, useChannelMessages, useMessages } from "@/lib/hooks/useMessages";
 
@@ -150,12 +148,14 @@ export default function Messages() {
   };
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
         <PageTitle title="Messages" icon={<MessageSquare />} />
         <Select value={selectedChannel} onValueChange={setSelectedChannel}>
-          <SelectTrigger className="w-full sm:w-[200px]">
-            <SelectValue placeholder="Select a channel" />
+          <SelectTrigger aria-label="Channel" className="w-full sm:w-[220px] bg-card">
+            <SelectValue placeholder="Select a channel">
+              {channels.find((c) => c.id === selectedChannel)?.name}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             {channels.map((channel) => (
@@ -167,17 +167,15 @@ export default function Messages() {
         </Select>
       </div>
 
-      <div className="bg-card rounded-lg shadow-sm border flex flex-col grow">
-        <ScrollArea
-          className="grow h-full flex items-center justify-center"
-          ref={scrollRef}
-        >
+      <div className="bg-card rounded-2xl border flex flex-col overflow-hidden h-[calc(100dvh-390px)] sm:h-[calc(100dvh-330px)] md:h-[calc(100dvh-260px)] min-h-80">
+        <div className="grow min-h-0 overflow-y-auto" ref={scrollRef}>
           {messagesLoading ? (
-            <div className="flex items-center justify-center mt-4">
-              Loading messages...
-            </div>
+            <PageLoader label="Opening the letters..." />
           ) : (
             <div className="space-y-4 p-4">
+              {messages.length === 0 && (
+                <p className="py-16 text-center text-muted-foreground">No letters here yet. Write the first one.</p>
+              )}
               {messages.map((message) => (
                 <div
                   key={message.id}
@@ -194,12 +192,12 @@ export default function Messages() {
                         message.user?.email?.[0] || 'U'}
                     </AvatarFallback>
                   </Avatar>
-                  <div className="flex flex-col gap-1 max-w-[50%]">
+                  <div className="flex flex-col gap-1 max-w-[80%] md:max-w-[60%]">
                     <div
-                      className={`rounded-lg p-2 ${
+                      className={`rounded-2xl px-4 py-3 ${
                         message.userId === user?.id
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-muted"
+                          ? "bg-primary text-primary-foreground rounded-tr-sm"
+                          : "bg-muted rounded-tl-sm"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -210,7 +208,7 @@ export default function Messages() {
                         {message.userId === user?.id && (
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" className="h-8 w-8 p-0">
+                              <Button variant="ghost" className="h-8 w-8 p-0" aria-label="Message options">
                                 <MoreVertical className="h-4 w-4" />
                               </Button>
                             </DropdownMenuTrigger>
@@ -220,23 +218,21 @@ export default function Messages() {
                                   setEditingMessage(message.id);
                                   setNewMessage(message.content);
                                 }}
-                                className="group"
                               >
-                                <Edit2 className="mr-2 h-4 w-4 group-hover:text-background" />
+                                <Edit2 className="mr-2 h-4 w-4" />
                                 Edit
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 onClick={() => handleDeleteMessage(message.id)}
-                                className="group"
                               >
-                                <Trash2 className="mr-2 h-4 w-4 group-hover:text-background" />
+                                <Trash2 className="mr-2 h-4 w-4" />
                                 Delete
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
                         )}
                       </div>
-                      <div className="text-sm">{message.content}</div>
+                      <div dir="auto">{message.content}</div>
                       <div className="flex items-center gap-2 mt-1">
                         <div className="text-xs opacity-70">
                           {new Date(message.createdAt).toLocaleTimeString()}
@@ -256,7 +252,7 @@ export default function Messages() {
               )}
             </div>
           )}
-        </ScrollArea>
+        </div>
         <form onSubmit={handleSendMessage} className="p-4 border-t">
           <div className="flex gap-2">
             <Input
@@ -265,12 +261,13 @@ export default function Messages() {
                 setNewMessage(e.target.value);
                 handleTyping();
               }}
-              placeholder="Type a message..."
+              aria-label="Message"
+              placeholder="Write a message"
               className="flex-1"
               disabled={isSending}
             />
-            <Button type="submit" disabled={!newMessage.trim() || isSending}>
-              {isSending ? "Sending..." : editingMessage ? "Edit" : "Send"}
+            <Button type="submit" className="h-11" disabled={!newMessage.trim() || isSending}>
+              {isSending ? "Sending..." : editingMessage ? "Save" : "Send"}
             </Button>
           </div>
         </form>

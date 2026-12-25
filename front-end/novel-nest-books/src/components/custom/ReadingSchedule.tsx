@@ -1,74 +1,37 @@
 "use client";
 
-import { useState } from "react";
+import { cn } from "@/lib/utils";
 
-const daysOfWeek = ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"];
-const dates = [19, 20, 21, 22, 23, 24, 25];
-
+/** This week, Saturday to Friday, with today marked. */
 export default function ReadingSchedule() {
-  const [selectedDate, setSelectedDate] = useState(19);
+  const today = new Date();
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const day = new Date(today);
+    day.setDate(today.getDate() - ((today.getDay() + 1) % 7) + i);
+    return day;
+  });
 
   return (
-    <div className="mb-12">
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-2xl font-playfair">Schedule Reading</h2>
-        <div className="flex space-x-2">
-          <button className="p-1 rounded-full border border-foreground/20">
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              className="rotate-180"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M9 5l7 7-7 7"
-              />
-            </svg>
-          </button>
-          <button className="p-1 rounded-full border border-foreground/20">
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M9 5l7 7-7 7"
-              />
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <div className="flex items-center justify-between gap-2">
-        {daysOfWeek.map((day, index) => (
-          <div key={day} className="flex flex-col items-center">
-            <span className="text-sm text-foreground/70 mb-2">{day}</span>
-            <button
-              className={`
-                w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium
-                ${
-                  selectedDate === dates[index]
-                    ? "bg-primary text-primary-foreground"
-                    : "hover:bg-foreground/10"
-                }
-              `}
-              onClick={() => setSelectedDate(dates[index])}
-            >
-              {dates[index]}
-            </button>
-          </div>
-        ))}
-      </div>
-    </div>
+    <section>
+      <h2 className="text-2xl mb-5">This week</h2>
+      <ol className="flex justify-between">
+        {days.map((day) => {
+          const isToday = day.getDate() === today.getDate();
+          return (
+            <li key={day.getTime()} aria-current={isToday ? "date" : undefined} className="text-center text-sm">
+              <span className="text-muted-foreground">{day.toLocaleDateString("en", { weekday: "short" })}</span>
+              <span
+                className={cn(
+                  "mt-2 w-9 h-9 grid place-items-center rounded-full font-medium tabular-nums",
+                  isToday && "bg-primary text-gold"
+                )}
+              >
+                {day.getDate()}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
   );
 }

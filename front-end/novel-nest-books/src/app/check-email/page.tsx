@@ -1,38 +1,18 @@
-"use client";
-
+import Link from "next/link";
+import AuthShell from "@/components/layout/AuthShell";
 import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
-import PageTitle from "@/components/custom/PageTitle";
-import { Mail } from "lucide-react";
 
-const CheckEmail = () => {
-  const router = useRouter();
-
+export default function CheckEmail() {
   return (
-    <>
-      <PageTitle title="Check Your Email" icon={<Mail />} />
-      
-      <div className="max-w-md mx-auto text-center space-y-6">
-        <Mail className="h-16 w-16 text-blue-500 mx-auto" />
-        
-        <div>
-          <h2 className="text-xl font-semibold mb-2">Registration Successful!</h2>
-          <p className="text-gray-600 mb-6">
-            We&apos;ve sent you a confirmation email. Please check your inbox and click the confirmation link to activate your account.
-          </p>
-        </div>
-
-        <div className="space-y-3">
-          <Button onClick={() => router.push('/login')} className="w-full">
-            Go to Login
-          </Button>
-          <Button onClick={() => router.push('/register')} variant="outline" className="w-full">
-            Back to Register
-          </Button>
-        </div>
+    <AuthShell
+      painting="astronomer"
+      title="A letter is on its way."
+      note="We sent you a confirmation email. Open it and follow the link to activate your account."
+    >
+      <div className="flex flex-col sm:flex-row gap-3">
+        <Button size="lg" asChild><Link href="/login">Go to sign in</Link></Button>
+        <Button size="lg" variant="outline" asChild><Link href="/register">Use another email</Link></Button>
       </div>
-    </>
+    </AuthShell>
   );
-};
-
-export default CheckEmail;
+}

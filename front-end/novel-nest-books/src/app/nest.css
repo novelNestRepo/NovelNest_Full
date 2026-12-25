@@ -1,0 +1,128 @@
+/* The rooms behind the landing page: leather, gilt, paper and lamplight for the app itself. */
+
+.nest-leather {
+  background: linear-gradient(100deg, rgb(255 214 160 / 0.16), transparent 34%, rgb(20 6 24 / 0.34)), url(/landing/leather.webp), var(--c, #6b2529);
+  background-blend-mode: normal, multiply, normal;
+}
+
+/* Page entrance */
+.nest-page > * { animation: nest-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.nest-page > *:nth-child(2) { animation-delay: 0.08s; }
+.nest-page > *:nth-child(n + 3) { animation-delay: 0.16s; }
+.nest-stagger > * { animation: nest-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.nest-stagger > *:nth-child(2) { animation-delay: 0.05s; }
+.nest-stagger > *:nth-child(3) { animation-delay: 0.1s; }
+.nest-stagger > *:nth-child(4) { animation-delay: 0.15s; }
+.nest-stagger > *:nth-child(5) { animation-delay: 0.2s; }
+.nest-stagger > *:nth-child(n + 6) { animation-delay: 0.25s; }
+
+/* Navigation: the spine of a book */
+.nest-spine { --c: #2a1a2e; color: #cdb5a6; box-shadow: inset -10px 0 14px -10px rgb(0 0 0 / 0.6), 4px 0 18px rgb(40 14 20 / 0.18); scrollbar-width: none; }
+.nest-spine::-webkit-scrollbar { display: none; }
+.nest-spine::after { content: ""; position: absolute; inset: 0 5px 0 auto; width: 1px; background: #e8c27a; opacity: 0.4; pointer-events: none; }
+.nest-owl { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: #fffaf0; box-shadow: 0 0 0 3px #2a1a2e, 0 0 0 4.5px #e8c27a; overflow: hidden; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.nest-owl:hover { transform: rotate(-6deg) scale(1.05); }
+.nest-owl img { width: 58px; max-width: none; height: auto; transform: translateY(12px) scale(1.42); }
+.nest-tab { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; padding: 9px 2px; font-size: 11.5px; font-weight: 500; transition: color 0.25s; }
+.nest-tab svg { width: 21px; height: 21px; transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.nest-tab:hover { color: #fff3dc; }
+.nest-tab:hover svg { transform: translateY(-2px); }
+.nest-tab[aria-current] { color: #241a17; font-weight: 600; }
+.nest-tab[aria-current]::before { /* a ribbon marking the page */
+  content: ""; position: absolute; z-index: -1; inset: 1px 0 1px 8px; background: #e8c27a;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 9px 50%); animation: nest-ribbon 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.nest-tab:focus-visible { outline: 2px solid #e8c27a; outline-offset: -3px; border-radius: 8px; }
+
+/* Page banner: a cover with a lit room in it */
+.nest-banner { position: relative; display: flex; align-items: center; gap: 24px; min-height: 208px; margin-bottom: 28px; padding: 32px 36px; overflow: hidden; border-radius: 8px 16px 16px 8px; color: #fbeed6; box-shadow: inset 14px 0 14px -10px rgb(0 0 0 / 0.5), 0 18px 30px -18px rgb(60 30 20 / 0.55); }
+.nest-banner::before { content: ""; position: absolute; inset: 10px; border: 1.5px solid #e8c27a; border-radius: 4px 9px 9px 4px; opacity: 0.5; pointer-events: none; }
+.nest-banner-words { position: relative; z-index: 1; flex: 1; min-width: 0; }
+.nest-banner h1 { font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.08; letter-spacing: -0.02em; color: #f3d59a; }
+.nest-banner p { margin-top: 10px; max-width: 46ch; line-height: 1.55; color: #f3e3c8; }
+.nest-window { position: relative; flex: none; align-self: flex-end; width: clamp(104px, 21vw, 236px); height: 176px; margin: 0 14px -32px 0; }
+.nest-window::before { content: ""; position: absolute; inset: -5px -5px 0; border-radius: 999px 999px 0 0; background: linear-gradient(160deg, #4d2f1c, #d9a65c 60%, #f4d596); }
+.nest-window span { position: absolute; inset: 0; overflow: hidden; border-radius: 999px 999px 0 0; background: #1d1118; }
+.nest-window img { width: 100%; height: 100%; object-fit: cover; animation: nest-light 1s ease-out 0.25s backwards; transition: transform 1.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.nest-banner:hover .nest-window img { transform: scale(1.07); }
+.nest-window span::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 8px 12px 22px rgb(18 6 14 / 0.6); background: radial-gradient(circle at 50% 30%, rgb(255 190 90 / 0.36), transparent 70%); animation: nest-flicker 5s ease-in-out infinite; }
+
+/* Books */
+.nest-book { position: relative; display: block; aspect-ratio: 2 / 3; container-type: inline-size; perspective: 900px; }
+.nest-book::before { /* the pages, seen as the cover opens */
+  content: ""; position: absolute; inset: 1.5% 0 1.5% 3%; border-radius: 2px 5px 5px 2px;
+  background: repeating-linear-gradient(90deg, #d9c39a 0 1px, #f6ead0 1px 3px); box-shadow: 0 14px 22px -10px rgb(60 30 20 / 0.55);
+}
+.nest-cover { position: absolute; inset: 0; overflow: hidden; border-radius: 3px 7px 7px 3px; transform-origin: 0 50%; transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.5s; box-shadow: 0 5px 12px -4px rgb(60 30 20 / 0.45); }
+.nest-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(0 0 0 / 0.34), rgb(255 240 214 / 0.26) 4%, rgb(0 0 0 / 0.16) 7%, transparent 13%); pointer-events: none; }
+.nest-cover img { width: 100%; height: 100%; object-fit: cover; }
+a:hover > .nest-book .nest-cover, .nest-book:hover .nest-cover, a:focus-visible > .nest-book .nest-cover { transform: rotateY(-24deg); box-shadow: 14px 10px 22px -8px rgb(60 30 20 / 0.45); }
+.nest-plain { display: flex; flex-direction: column; justify-content: center; gap: 5cqw; width: 100%; height: 100%; padding: 12cqw 10cqw 10cqw 13cqw; text-align: center; color: #f3d59a; }
+.nest-plain::before { content: ""; position: absolute; inset: 5cqw 5cqw 5cqw 9cqw; border: 1px solid #e8c27a; border-radius: 3px; opacity: 0.6; }
+.nest-plain b { font-family: var(--nn-display), var(--nn-arabic), Georgia, serif; font-weight: 400; font-size: clamp(9px, 11.5cqw, 34px); line-height: 1.22; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.nest-plain small { font-size: clamp(8px, 7cqw, 16px); line-height: 1.35; opacity: 0.88; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.nest-plank { height: 20px; border-radius: 3px; background: linear-gradient(180deg, #9a6a3c, #6d4323 55%, #4b2c16); box-shadow: 0 18px 26px -4px rgb(60 30 20 / 0.28); }
+
+/* Home */
+.nest-nook { position: relative; display: flex; align-items: flex-end; min-height: clamp(360px, 46vh, 470px); padding: clamp(24px, 4vw, 48px); overflow: hidden; border-radius: 18px; background: #17100f; color: #fbeed6; }
+.nest-nook > img { position: absolute; right: 0; top: 0; width: 72%; height: 100%; object-fit: cover; object-position: 50% 38%; -webkit-mask: linear-gradient(90deg, transparent, #000 46%); mask: linear-gradient(90deg, transparent, #000 46%); }
+.nest-nook::before { content: ""; position: absolute; z-index: 1; inset: 0; background: radial-gradient(circle at 58% 40%, rgb(255 178 82 / 0.34), transparent 46%); mix-blend-mode: screen; animation: nest-flicker 3.6s ease-in-out infinite; pointer-events: none; }
+.nest-nook::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(20 10 10 / 0.72), transparent 62%); }
+.nest-nook > div { position: relative; z-index: 2; max-width: 560px; }
+.nest-nook h1 { font-size: clamp(2.3rem, 5vw, 4.2rem); line-height: 1.02; letter-spacing: -0.03em; }
+
+/* Sign in and friends: a painting beside the page */
+.nest-auth { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); min-height: 100dvh; }
+.nest-auth-art { --c: #6b2529; position: sticky; top: 0; height: 100dvh; display: grid; place-items: center; padding: 6vh 4vw 0; overflow: hidden; }
+.nest-auth-art::before { content: ""; position: absolute; inset: 18px; border: 1.5px solid #e8c27a; border-radius: 4px; opacity: 0.55; }
+.nest-auth-art figure { position: relative; align-self: end; width: min(76%, 520px); height: 84vh; }
+.nest-auth-art figure::before { content: ""; position: absolute; inset: -9px -9px 0; border-radius: 999px 999px 0 0; background: linear-gradient(160deg, #4d2f1c, #d9a65c 60%, #f4d596); }
+.nest-auth-art figure > span { position: absolute; inset: 0; border-radius: 999px 999px 0 0; overflow: hidden; background: #1d1118; }
+.nest-auth-art img { width: 100%; height: 100%; object-fit: cover; animation: nest-light 1.2s ease-out 0.2s backwards; }
+.nest-auth-art figure > span::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 16px 24px 44px rgb(18 6 14 / 0.6); background: radial-gradient(circle at 50% 30%, rgb(255 190 90 / 0.3), transparent 70%); animation: nest-flicker 5s ease-in-out infinite; }
+.nest-auth-art figcaption { position: absolute; z-index: 1; left: 50%; bottom: 26px; transform: translateX(-50%); width: max-content; max-width: 88%; padding: 8px 14px; border-radius: 8px; background: #fbf5e8; color: #241a17; font-size: 13px; text-align: center; }
+.nest-auth-page { display: flex; flex-direction: column; justify-content: center; padding: 40px clamp(22px, 6vw, 96px); }
+.nest-auth-page > div { width: 100%; max-width: 440px; margin-inline: auto; }
+
+/* Games */
+.nest-door { position: relative; height: 270px; overflow: hidden; border-radius: 999px 999px 10px 10px; background: radial-gradient(circle at 50% 30%, #a2643b, #3b1d24 78%); box-shadow: 0 0 0 5px hsl(var(--card)), 0 0 0 7px #b98f56, 0 24px 34px -16px rgb(60 30 20 / 0.45); }
+.nest-door img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+a:hover .nest-door img { transform: scale(1.07); }
+.nest-door::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 10px 16px 34px rgb(24 8 16 / 0.6); }
+.nest-door i { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-size: 150px; line-height: 1; color: #f3d59a; text-shadow: 0 8px 18px rgb(0 0 0 / 0.5); transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+a:hover .nest-door i { transform: translateY(-14px) rotate(-7deg); }
+.nest-board { border: 12px solid #54301d; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px #2f190e, 0 28px 44px -16px rgb(60 30 20 / 0.6), inset 0 0 0 1px rgb(255 226 178 / 0.4); }
+
+/* Waiting: a book turning its own pages */
+.nest-loader { position: relative; width: 54px; height: 36px; perspective: 260px; }
+.nest-loader::before { content: ""; position: absolute; inset: 0; border-radius: 3px; background: linear-gradient(90deg, #fffaf0 47%, #cdb48b 50%, #fffaf0 53%); box-shadow: 0 0 0 3px #7f2c2f, 0 8px 14px rgb(60 30 20 / 0.25); }
+.nest-loader i { position: absolute; top: 0; bottom: 0; left: 50%; width: 50%; border-radius: 0 3px 3px 0; background: #f1e3c5; transform-origin: 0 50%; animation: nest-turn 1.5s ease-in-out infinite; }
+.nest-loader i:nth-child(2) { animation-delay: 0.3s; }
+
+@keyframes nest-rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes nest-ribbon { from { transform: translateX(100%); } }
+@keyframes nest-light { from { filter: brightness(0.12) saturate(0.4); } 45% { filter: brightness(1.45); } 60% { filter: brightness(0.8); } }
+@keyframes nest-flicker { 0%, 100% { opacity: 0.8; } 22% { opacity: 1; } 38% { opacity: 0.72; } 56% { opacity: 0.95; } 78% { opacity: 0.78; } }
+@keyframes nest-turn { 0% { transform: rotateY(0); } 70%, 100% { transform: rotateY(-180deg); } }
+
+@media (max-width: 900px) {
+  .nest-auth { grid-template-columns: 1fr; }
+  .nest-auth-art { position: relative; height: 230px; padding: 26px 20px 0; }
+  .nest-auth-art::before { inset: 10px; }
+  .nest-auth-art figure { width: min(62%, 280px); height: 190px; }
+  .nest-auth-art img { object-position: 50% var(--short, 40%) !important; }
+  .nest-auth-art figcaption { display: none; }
+  .nest-auth-page { justify-content: flex-start; padding-block: 32px 56px; }
+}
+@media (max-width: 640px) {
+  .nest-banner { min-height: 158px; padding: 26px 24px; gap: 12px; margin-bottom: 22px; }
+  .nest-banner p { font-size: 0.92rem; }
+  .nest-window { height: 128px; margin: 0 4px -26px 0; }
+  .nest-nook { min-height: 500px; }
+  .nest-nook > img { width: 100%; height: 74%; object-position: 42% 40%; -webkit-mask: linear-gradient(0deg, transparent, #000 45%); mask: linear-gradient(0deg, transparent, #000 45%); }
+  .nest-nook::after { background: linear-gradient(0deg, rgb(20 10 10 / 0.9) 30%, transparent 62%); }
+  .nest-board { border-width: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*="nest-"], [class*="nest-"] *, [class*="nest-"]::before, [class*="nest-"]::after, [class*="nest-"] *::before, [class*="nest-"] *::after { animation: none !important; transition: none !important; }
+}

@@ -1,8 +1,7 @@
-// TODO: Reponsive.
-
 import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import { Amiri, Inter, Young_Serif } from "next/font/google";
 import "./globals.css";
+import "./nest.css";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import AppLayout from "@/components/layout/AppLayout";
@@ -11,9 +10,16 @@ import NextTopLoader from 'nextjs-toploader';
 import ChatBot from "@/components/custom/ChatBot";
 import { Analytics } from "@vercel/analytics/react";
 
-const playfairDisplay = Playfair_Display({
-  variable: "--font-playfair-display",
+const display = Young_Serif({
+  weight: "400",
+  variable: "--nn-display",
   subsets: ["latin"],
+});
+
+const arabic = Amiri({
+  weight: ["400", "700"],
+  variable: "--nn-arabic",
+  subsets: ["arabic"],
 });
 
 const inter = Inter({
@@ -23,7 +29,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: "NovelNest",
-  description: "Track your reading progress and discover new books.",
+  description: "Free books in Arabic and English, and good company to read them with.",
 };
 
 export default function RootLayout({
@@ -34,7 +40,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${playfairDisplay.variable} ${inter.variable} antialiased`}
+        className={`${display.variable} ${arabic.variable} ${inter.variable} antialiased`}
       >
         <NextTopLoader color="hsl(var(--primary))" showSpinner={false} />
         <QueryProvider>

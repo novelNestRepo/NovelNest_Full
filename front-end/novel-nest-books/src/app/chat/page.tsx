@@ -9,7 +9,7 @@ export default function Chat() {
       <PageTitle title="Chat" icon={<MessageCircle />} />
       <div className="flex items-center justify-center h-64">
         <div className="text-muted-foreground">
-          Chat functionality coming soon!
+          Chat is on its way. For now, find people in Messages.
         </div>
       </div>
     </>
