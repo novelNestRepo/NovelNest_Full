@@ -5,7 +5,7 @@ import { useEffect, type RefObject } from "react";
 type Mote = { x: number; y: number; r: number; vx: number; vy: number; t: number };
 
 /**
- * Drives the landing page: pointer and scroll parallax (as CSS variables),
+ * Drives the landing page: pointer and scroll parallax,
  * reveal-on-scroll, the header state, and the drifting lamp dust.
  * Content stays visible without JavaScript and with reduced motion.
  */
@@ -26,6 +26,13 @@ export function useLandingMotion(root: RefObject<HTMLElement | null>) {
       return () => window.removeEventListener("scroll", onHeader);
     }
 
+    // Written straight to each layer: a CSS variable on the hero would restyle every element in it, every frame.
+    const layers = [...hero.querySelectorAll<HTMLElement>(".nn-layer")].map((node) => ({
+      node,
+      p: Number(node.dataset.p),
+      m: Number(node.dataset.m),
+    }));
+
     el.classList.add("nn-motion");
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => {
@@ -42,12 +49,10 @@ export function useLandingMotion(root: RefObject<HTMLElement | null>) {
     let w = 0;
     let h = 0;
     const size = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = hero.clientWidth;
       h = hero.clientHeight;
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+      canvas.width = w; // soft dust: device pixels would only cost time
+      canvas.height = h;
       motes = Array.from({ length: Math.min(60, Math.round(w / 24)) }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
@@ -71,14 +76,20 @@ export function useLandingMotion(root: RefObject<HTMLElement | null>) {
     };
     window.addEventListener("pointermove", onMove, { passive: true });
 
+    let drawn = "";
     let raf = 0;
     const frame = () => {
       raf = requestAnimationFrame(frame);
       mx += (tx - mx) * 0.05;
       my += (ty - my) * 0.05;
-      hero.style.setProperty("--mx", mx.toFixed(4));
-      hero.style.setProperty("--my", my.toFixed(4));
-      hero.style.setProperty("--sy", `${Math.min(window.scrollY, h)}px`);
+      const sy = Math.min(window.scrollY, h);
+      const next = `${mx.toFixed(3)} ${my.toFixed(3)} ${sy}`;
+      if (next !== drawn) {
+        drawn = next;
+        for (const { node, p, m } of layers) {
+          node.style.transform = `translate3d(${(mx * m * -0.5).toFixed(2)}px, ${(sy * p - my * m * 0.18).toFixed(2)}px, 0)`;
+        }
+      }
       if (!ctx) return;
       ctx.clearRect(0, 0, w, h);
       for (const m of motes) {

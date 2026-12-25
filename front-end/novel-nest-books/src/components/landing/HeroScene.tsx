@@ -1,4 +1,5 @@
 import React from "react";
+import { preload } from "react-dom";
 
 /** One design unit of the 1600-wide hero stage. */
 const u = (n: number) => `calc(var(--u) * ${n})`;
@@ -121,7 +122,7 @@ function Lying({ x, y, w, h, color, title, arabic }: { x: number; y: number; w: 
 
 function Cat() {
   return (
-    <svg viewBox="0 0 100 110" style={box(96, 468, 94, 103)} aria-hidden>
+    <svg className="nn-alive" viewBox="0 0 100 110" style={box(96, 468, 94, 103)} aria-hidden>
       <path className="nn-tail" d="M64 100 C94 102 96 72 82 60" fill="none" stroke="#1d1520" strokeWidth="7" strokeLinecap="round" />
       <path d="M22 108 C12 84 20 56 32 46 C22 40 20 28 22 20 L20 4 L33 13 C38 11 46 11 51 13 L64 4 L62 20 C64 30 61 40 53 46 C67 58 74 84 66 108 Z" fill="#1d1520" />
       <path d="M58 52 C68 66 70 86 66 106 M52 13 L63 5 L61 20" fill="none" stroke="#f0a86a" strokeOpacity=".6" strokeWidth="1.6" />
@@ -131,7 +132,7 @@ function Cat() {
 
 function Quill() {
   return (
-    <svg viewBox="0 0 120 190" style={box(1440, 396, 112, 177)} aria-hidden>
+    <svg className="nn-alive" viewBox="0 0 120 190" style={box(1440, 396, 112, 177)} aria-hidden>
       <g className="nn-feather">
         <path d="M58 142 C52 92 62 34 104 4 C112 48 98 100 64 128 Z" fill="#f3e6cf" />
         <path d="M58 146 C62 96 78 46 104 4" fill="none" stroke="#b99f76" strokeWidth="2" />
@@ -181,7 +182,8 @@ function Skyline() {
       <defs>
         <linearGradient id="nn-sk" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#5d3552" />
-          <stop offset="1" stopColor="#a8636a" stopOpacity=".75" />
+          <stop offset=".72" stopColor="#965a66" stopOpacity=".85" />
+          <stop offset="1" stopColor="#a8636a" stopOpacity="0" />
         </linearGradient>
       </defs>
       <path d={SKYLINE} fill="url(#nn-sk)" />
@@ -242,10 +244,14 @@ const BIRDS = [
 ];
 
 function Layer({ p, m, children }: { p: number; m: number; children: React.ReactNode }) {
-  return <div className="nn-layer" style={vars({ "--p": p, "--m": m })}>{children}</div>;
+  return <div className="nn-layer" data-p={p} data-m={m}>{children}</div>;
 }
 
 export default function HeroScene() {
+  // CSS backgrounds are found late; ask for these with the page itself.
+  preload("/landing/sky.webp", { as: "image", fetchPriority: "high" });
+  preload("/landing/leather.webp", { as: "image", fetchPriority: "high" });
+
   return (
     <section className="nn-hero" aria-label="A city of giant books at dusk, with a reader in every window">
       <div className="nn-stage">
