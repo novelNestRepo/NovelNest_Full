@@ -4,12 +4,13 @@ import React, { use } from "react";
 import { useRouter } from "next/navigation";
 import BookCover from "@/components/custom/BookCover";
 import PageLoader from "@/components/custom/PageLoader";
-import { ArrowLeft, BookOpen, Clock, Globe, Info } from "lucide-react";
+import { ArrowLeft, Info } from "lucide-react";
+import BookActions from "@/components/custom/BookActions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useBook } from "@/lib/hooks/useBooks";
-import { toast } from "sonner";
+import { languageOf } from "@/lib/library";
 
 export default function BookDetails({
   params,
@@ -34,14 +35,6 @@ export default function BookDetails({
     );
   }
 
-  const handleStartReading = () => {
-    if (book.pdfUrl) {
-      window.open(book.pdfUrl, "_blank", "noopener,noreferrer");
-    } else {
-      toast.error("Sorry, reading material is not available for this book yet.");
-    }
-  };
-
   return (
     <div>
       <div className="mb-6">
@@ -51,7 +44,7 @@ export default function BookDetails({
           onClick={() => router.back()}
         >
           <ArrowLeft className="w-4 h-4" />
-          Back to Books
+          Back
         </Button>
       </div>
 
@@ -60,14 +53,7 @@ export default function BookDetails({
         <div className="w-full max-w-[240px] md:max-w-none mx-auto space-y-8">
           <BookCover title={book.title} author={book.author} src={book.coverImage || book.coverUrl} />
 
-          <Button
-            size="lg"
-            className="w-full h-14"
-            onClick={handleStartReading}
-          >
-            <BookOpen className="w-5 h-5" />
-            {book.pdfUrl ? "Start Reading" : "Preview Unavailable"}
-          </Button>
+          <BookActions book={book} />
         </div>
 
         {/* Details (Right Col) */}
@@ -75,7 +61,7 @@ export default function BookDetails({
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2 mb-2">
               <Badge variant="secondary" className="capitalize">
-                {book.language === "ar" ? "Arabic" : book.language || "Unknown Language"}
+                {languageOf(book) === "Other" ? book.language || "Unknown language" : languageOf(book)}
               </Badge>
               {book.source && (
                 <Badge variant="outline" className="text-muted-foreground">
@@ -97,25 +83,6 @@ export default function BookDetails({
               </p>
             </CardContent>
           </Card>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 text-muted-foreground text-sm">
-                <Globe className="w-4 h-4" />
-                <span>Language</span>
-              </div>
-              <p className="font-medium uppercase">{book.language || "N/A"}</p>
-            </div>
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 text-muted-foreground text-sm">
-                <Clock className="w-4 h-4" />
-                <span>Added</span>
-              </div>
-              <p className="font-medium" suppressHydrationWarning>
-                {book.createdAt ? new Date(book.createdAt).toLocaleDateString() : "Recently"}
-              </p>
-            </div>
-          </div>
         </div>
       </div>
     </div>

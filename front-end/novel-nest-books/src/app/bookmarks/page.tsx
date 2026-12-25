@@ -1,138 +1,50 @@
-// TODO: Dynamic Data.
-
 "use client";
 
-import BookmarkedBooksGrid from "@/components/custom/BookmarkedBooksGrid";
-import BooksGrid from "@/components/custom/BooksGrid";
-import PageTitle from "@/components/custom/PageTitle";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Book } from "@/lib/types";
 import { Bookmark } from "lucide-react";
-import React, { useState } from "react";
+import PageTitle from "@/components/custom/PageTitle";
+import ShelfCard from "@/components/custom/ShelfCard";
+import ShelfGate from "@/components/custom/ShelfGate";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { isFinished, isReading, isSaved, useShelf } from "@/lib/hooks/useReading";
 
-const BookmarksPage = () => {
-  const [activeTab, setActiveTab] = useState("all");
+const TABS = [
+  { id: "all", label: "All", filter: () => true, empty: "" },
+  { id: "reading", label: "Reading", filter: isReading, empty: "You have no book open at the moment." },
+  { id: "saved", label: "Saved", filter: isSaved, empty: "Nothing saved for later. Use “Save for later” on any book." },
+  { id: "finished", label: "Finished", filter: isFinished, empty: "Books you finish will stand here." },
+];
 
-  const bookmarks: Book[] = [
-    {
-      id: "1",
-      title: "The Adventures of Sherlock Holmes",
-      author: "Arthur Conan Doyle",
-      coverUrl: "https://m.media-amazon.com/images/I/71tvs98+5vL.jpg",
-      pageNumber: 143,
-      dateBookmarked: "May 10, 2025",
-      note: "The part where Holmes deduces the client's profession just from a hat",
-      favorite: true,
-    },
-    {
-      id: "2",
-      title: "Fire & Blood",
-      author: "George R.R. Martin",
-      coverUrl:
-        "https://upload.wikimedia.org/wikipedia/en/c/c2/Fire_%26_Blood_%282018%29_hardcover.jpg",
-      pageNumber: 267,
-      dateBookmarked: "May 8, 2025",
-      note: "Aegon's conquest of Westeros",
-      recent: true,
-    },
-    {
-      id: "3",
-      title: "The Midnight Library",
-      author: "Matt Haig",
-      coverUrl:
-        "https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1602190253i/52578297.jpg",
-      pageNumber: 89,
-      dateBookmarked: "May 5, 2025",
-      note: "When Nora first enters the Midnight Library",
-      favorite: true,
-    },
-    {
-      id: "4",
-      title: "The Philosopher's Stone",
-      author: "J.K. Rowling",
-      coverUrl:
-        "https://m.media-amazon.com/images/I/81iqZ2HHD-L._AC_UF1000,1000_QL80_.jpg",
-      pageNumber: 112,
-      dateBookmarked: "April 29, 2025",
-      note: "Harry's first Quidditch match",
-      recent: true,
-    },
-    {
-      id: "5",
-      title: "A Game of Thrones",
-      author: "George R.R. Martin",
-      coverUrl:
-        "https://m.media-amazon.com/images/I/91dSMhdIzTL._AC_UF1000,1000_QL80_.jpg",
-      pageNumber: 211,
-      dateBookmarked: "April 25, 2025",
-      note: "Ned Stark discovers the truth about the royal children",
-    },
-    {
-      id: "6",
-      title: "The Hobbit",
-      author: "J.R.R. Tolkien",
-      coverUrl:
-        "https://m.media-amazon.com/images/I/710+HcoP38L._AC_UF1000,1000_QL80_.jpg",
-      pageNumber: 86,
-      dateBookmarked: "April 20, 2025",
-      note: "Riddles in the dark with Gollum",
-    },
-  ];
+export default function BookmarksPage() {
+  const { shelf } = useShelf();
 
   return (
     <>
-      <PageTitle title="Bookmarks" icon={<Bookmark />} room="bookmarks" note="The pages you turned a corner on." />
-      <Tabs defaultValue="all" className="w-full" onValueChange={setActiveTab}>
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
-          <h2 className="text-2xl">Saved pages</h2>
-          <TabsList>
-            <TabsTrigger className="cursor-pointer" value="all">
-              All
-            </TabsTrigger>
-            <TabsTrigger className="cursor-pointer" value="recent">
-              Recent
-            </TabsTrigger>
-            <TabsTrigger className="cursor-pointer" value="favorites">
-              Favorites
-            </TabsTrigger>
+      <PageTitle title="Bookmarks" icon={<Bookmark />} room="bookmarks" note="Every book you’ve opened or saved, at the page you left it." />
+      <ShelfGate empty="Your shelf is empty. Open a book, or save one for later, and it will stand here.">
+        <Tabs defaultValue="all">
+          <TabsList className="mb-6 max-w-full overflow-x-auto">
+            {TABS.map(({ id, label, filter }) => (
+              <TabsTrigger key={id} value={id} className="cursor-pointer">
+                {label} <span className="tabular-nums text-muted-foreground">{shelf.filter(filter).length}</span>
+              </TabsTrigger>
+            ))}
           </TabsList>
-        </div>
-
-        <TabsContent value={activeTab}>
-          <BookmarkedBooksGrid bookmarks={bookmarks} tab={activeTab} />
-          <Pagination className="mt-4">
-            <PaginationContent>
-              <PaginationItem>
-                <PaginationPrevious href="#" />
-              </PaginationItem>
-              <PaginationItem>
-                <PaginationLink href="#" isActive>
-                  1
-                </PaginationLink>
-              </PaginationItem>
-              <PaginationItem>
-                <PaginationLink href="#">2</PaginationLink>
-              </PaginationItem>
-              <PaginationItem>
-                <PaginationLink href="#">3</PaginationLink>
-              </PaginationItem>
-              <PaginationItem>
-                <PaginationNext href="#" />
-              </PaginationItem>
-            </PaginationContent>
-          </Pagination>
-        </TabsContent>
-      </Tabs>
+          {TABS.map(({ id, filter, empty }) => {
+            const books = shelf.filter(filter);
+            return (
+              <TabsContent key={id} value={id}>
+                {books.length ? (
+                  <div className="nest-stagger grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                    {books.map((book) => <ShelfCard key={book.bookId} book={book} />)}
+                  </div>
+                ) : (
+                  <p className="py-16 text-center text-lg text-muted-foreground">{empty}</p>
+                )}
+              </TabsContent>
+            );
+          })}
+        </Tabs>
+      </ShelfGate>
     </>
   );
-};
-
-export default BookmarksPage;
+}

@@ -99,6 +99,34 @@ a:hover .nest-door i { transform: translateY(-14px) rotate(-7deg); }
 .nest-loader i { position: absolute; top: 0; bottom: 0; left: 50%; width: 50%; border-radius: 0 3px 3px 0; background: #f1e3c5; transform-origin: 0 50%; animation: nest-turn 1.5s ease-in-out infinite; }
 .nest-loader i:nth-child(2) { animation-delay: 0.3s; }
 
+/* An open book */
+.nest-reader { --paper: #fbf5e8; --ink: #2a1f1a; --quiet: #6b5a4c; --line: #dccfb4; min-height: 100dvh; background: var(--paper); color: var(--ink); }
+.nest-reader[data-night] { --paper: #1b1518; --ink: #dccdb6; --quiet: #a5937f; --line: #3b2f31; color-scheme: dark; }
+.nest-reader > header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 4px; padding: 8px clamp(8px, 2vw, 20px); background: var(--paper); border-bottom: 1px solid var(--line); }
+.nest-reader > header :is(a, button):hover { background: var(--line); color: var(--ink); }
+.nest-reader > header > i { position: absolute; inset: auto 0 -2px; height: 3px; background: #7f2c2f; transform-origin: 0 50%; transition: transform 0.3s; }
+.nest-reader[data-night] > header > i { background: #e8c27a; }
+.nest-reader article { max-width: 38em; min-height: 70dvh; margin: 0 auto; padding: 2.4em 22px 1.5em; font-family: Georgia, "Iowan Old Style", var(--nn-arabic), serif; line-height: 1.72; overflow-wrap: break-word; animation: nest-open 0.45s ease-out; }
+.nest-reader article :is(h1, h2, h3, h4, h5, h6) { margin: 1.8em 0 1em; text-align: center; line-height: 1.25; text-wrap: balance; }
+.nest-reader article h1 { font-size: 1.9em; }
+.nest-reader article h2 { font-size: 1.55em; }
+.nest-reader article :is(h3, h4, h5, h6) { font-size: 1.15em; }
+.nest-reader article p { margin: 0 0 1em; }
+.nest-reader article blockquote { margin: 1.2em 0 1.2em 1.4em; }
+.nest-reader article .verse { margin: 1.2em 0 1.2em 1.4em; line-height: 1.55; }
+.nest-reader article :is(ul, ol) { margin: 1em 0; padding-inline-start: 1.4em; }
+.nest-reader article hr { width: 30%; margin: 2em auto; border-color: var(--line); }
+.nest-reader article pre { font: inherit; white-space: pre-wrap; }
+.nest-reader article table { display: block; max-width: 100%; overflow-x: auto; margin: 1.2em 0; }
+.nest-reader article td, .nest-reader article th { padding: 0.15em 0.6em; vertical-align: top; }
+.nest-reader article img { display: block; max-width: 100%; max-height: 80dvh; height: auto; margin: 1.4em auto; border-radius: 4px; }
+.nest-reader article img.dropcap { float: left; width: 3.4em; margin: 0.2em 0.6em 0 0; }
+.nest-reader[data-night] article img { filter: brightness(0.82); }
+.nest-reader > nav { display: flex; justify-content: space-between; gap: 12px; max-width: 700px; margin: 0 auto; padding: 24px 22px 56px; }
+.nest-reader[data-night] > nav button[data-variant], .nest-reader[data-night] > nav button { border-color: var(--line); }
+.nest-reader > footer { position: sticky; bottom: 0; display: flex; justify-content: space-between; gap: 16px; padding: 9px clamp(14px, 3vw, 28px); font-size: 13px; font-variant-numeric: tabular-nums; color: var(--quiet); background: var(--paper); border-top: 1px solid var(--line); }
+
+@keyframes nest-open { from { opacity: 0; } }
 @keyframes nest-rise { from { opacity: 0; transform: translateY(18px); } }
 @keyframes nest-ribbon { from { transform: translateX(100%); } }
 @keyframes nest-light { from { filter: brightness(0.12) saturate(0.4); } 45% { filter: brightness(1.45); } 60% { filter: brightness(0.8); } }

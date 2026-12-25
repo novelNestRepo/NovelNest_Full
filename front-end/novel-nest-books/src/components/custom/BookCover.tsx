@@ -21,6 +21,8 @@ export default function BookCover({
   src?: string | null;
   className?: string;
 }) {
+  // The catalogue stores Gutenberg's tiny thumbnails; the same cover exists in a sharper size.
+  src = src?.replace(/\.cover\.small\.jpg$/, ".cover.medium.jpg");
   const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
 
   return (

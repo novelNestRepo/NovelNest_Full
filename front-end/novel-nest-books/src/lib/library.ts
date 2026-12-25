@@ -1,0 +1,45 @@
+export interface LibraryBook {
+  id: string;
+  title: string;
+  author: string;
+  description?: string | null;
+  coverImage?: string | null;
+  source?: string | null;
+  language?: string | null;
+  pdfUrl?: string | null;
+}
+
+/** Books from these sources open inside NovelNest. A few Archive.org ones turn out to be borrow-only. */
+export const opensHere = (book: LibraryBook) =>
+  book.source === "Project Gutenberg" || book.source === "Archive.org";
+
+const LANGUAGES: Record<string, string> = {
+  en: "English", eng: "English", english: "English",
+  ar: "Arabic", ara: "Arabic", arabic: "Arabic",
+  fr: "French", fre: "French", fra: "French", french: "French",
+  de: "German", ger: "German", deu: "German", german: "German",
+  es: "Spanish", spa: "Spanish", spanish: "Spanish",
+};
+
+/** The catalogue mixes codes and names, so "ara", "ar" and "Arabic" all mean Arabic. */
+export const languageOf = (book: LibraryBook) => LANGUAGES[book.language?.trim().toLowerCase() ?? ""] ?? "Other";
+
+const plain = (text = "") => text.toLowerCase().replace(/\s+/g, " ").trim();
+
+/** Some books were imported more than once. */
+export function withoutRepeats<T extends LibraryBook>(books: T[]): T[] {
+  const seen = new Set<string>();
+  return books.filter((book) => {
+    const key = `${plain(book.title)}|${plain(book.author)}`;
+    return !seen.has(key) && seen.add(key);
+  });
+}
+
+/** Five books a reader can open right away, a different set each day. */
+export function picksForToday<T extends LibraryBook>(books: T[], count = 5): T[] {
+  const ready = withoutRepeats(books).filter((book) => book.source === "Project Gutenberg" && book.coverImage);
+  if (ready.length <= count) return ready;
+  const day = Math.floor(Date.now() / 86_400_000);
+  const step = Math.floor(ready.length / count);
+  return Array.from({ length: count }, (_, i) => ready[(day * 7 + i * step) % ready.length]);
+}

@@ -1,165 +1,65 @@
-// TODO: Handle dynamic data.
-
 "use client";
 
-import { useState } from "react";
-import { Card, CardContent } from "@/components/ui/card";
+import Link from "next/link";
 import { Clock } from "lucide-react";
+import BookCover from "@/components/custom/BookCover";
 import PageTitle from "@/components/custom/PageTitle";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
+import { placeText } from "@/components/custom/ShelfCard";
+import ShelfGate from "@/components/custom/ShelfGate";
+import { Card, CardContent } from "@/components/ui/card";
+import { isFinished, isReading, isSaved, useShelf } from "@/lib/hooks/useReading";
+import type { ShelfBook } from "@/lib/types/reading";
 
-const History = () => {
-  const [view, setView] = useState("timeline");
+const dayOf = (book: ShelfBook) =>
+  new Date(book.openedAt).toLocaleDateString("en", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+export default function History() {
+  const { shelf } = useShelf();
+  const opened = shelf.filter((book) => !isSaved(book));
+  const days = new Map<string, ShelfBook[]>();
+  for (const book of opened) days.set(dayOf(book), [...(days.get(dayOf(book)) ?? []), book]);
+  const totals = [
+    { label: "Open right now", value: shelf.filter(isReading).length },
+    { label: "Finished", value: shelf.filter(isFinished).length },
+    { label: "Saved for later", value: shelf.filter(isSaved).length },
+  ];
 
   return (
     <>
-      <PageTitle title="Reading history" icon={<Clock />} room="history" note="Every page you have turned so far." />
-
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-10">
-        <Card>
-          <CardContent className="px-6">
-            <h2 className="text-5xl text-primary tracking-tight">18,456</h2>
-            <p className="text-muted-foreground mt-1">Total minutes read</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="px-6">
-            <h2 className="text-5xl text-primary tracking-tight">52</h2>
-            <p className="text-muted-foreground mt-1">Books completed</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="px-6">
-            <h2 className="text-5xl text-primary tracking-tight">245</h2>
-            <p className="text-muted-foreground mt-1">Reading days streak</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* View Switcher */}
-      <div className="flex justify-between items-center mb-4">
-        <h2 className="text-2xl">Reading Stats</h2>
-        <div className="bg-muted rounded-xl p-1 inline-flex">
-          <button
-            className={`px-4 py-2 text-sm font-medium rounded-lg cursor-pointer transition-colors ${
-              view === "timeline" ? "bg-card text-primary shadow-sm" : ""
-            }`}
-            onClick={() => setView("timeline")}
-          >
-            Timeline
-          </button>
-          <button
-            className={`px-4 py-2 text-sm font-medium rounded-lg cursor-pointer transition-colors ${
-              view === "stats" ? "bg-card text-primary shadow-sm" : ""
-            }`}
-            onClick={() => setView("stats")}
-          >
-            Stats
-          </button>
+      <PageTitle title="Reading history" icon={<Clock />} room="history" note="The books you’ve opened, by the day you last read them." />
+      <ShelfGate empty="No reading yet. The first book you open will start your history.">
+        <div className="mb-10 grid grid-cols-3 gap-3 md:gap-5">
+          {totals.map(({ label, value }) => (
+            <Card key={label}>
+              <CardContent className="px-4 md:px-6">
+                <p className="font-serif text-4xl md:text-5xl text-primary">{value}</p>
+                <p className="mt-1 text-sm md:text-base text-muted-foreground">{label}</p>
+              </CardContent>
+            </Card>
+          ))}
         </div>
-      </div>
-
-      {/* History Table */}
-      <Card>
-        <CardContent className="p-4">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Date</TableHead>
-                <TableHead>Title</TableHead>
-                <TableHead>Pages Read</TableHead>
-                <TableHead>Time Spent</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              <TableRow>
-                <TableCell className="font-medium">May 15, 2025</TableCell>
-                <TableCell>The Midnight Library</TableCell>
-                <TableCell>12 pages</TableCell>
-                <TableCell>45 minutes</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell className="font-medium">May 14, 2025</TableCell>
-                <TableCell>Fire & Blood</TableCell>
-                <TableCell>24 pages</TableCell>
-                <TableCell>1 hour 20 minutes</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell className="font-medium">May 14, 2025</TableCell>
-                <TableCell>The Chambers of Secrets</TableCell>
-                <TableCell>8 pages</TableCell>
-                <TableCell>30 minutes</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell className="font-medium">May 13, 2025</TableCell>
-                <TableCell>The Midnight Library</TableCell>
-                <TableCell>15 pages</TableCell>
-                <TableCell>55 minutes</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell className="font-medium">May 12, 2025</TableCell>
-                <TableCell>Fire & Blood</TableCell>
-                <TableCell>18 pages</TableCell>
-                <TableCell>1 hour</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell className="font-medium">May 11, 2025</TableCell>
-                <TableCell>The Chambers of Secrets</TableCell>
-                <TableCell>22 pages</TableCell>
-                <TableCell>1 hour 10 minutes</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell className="font-medium">May 10, 2025</TableCell>
-                <TableCell>The Midnight Library</TableCell>
-                <TableCell>14 pages</TableCell>
-                <TableCell>50 minutes</TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-
-          <Pagination className="mt-4">
-            <PaginationContent>
-              <PaginationItem>
-                <PaginationPrevious href="#" />
-              </PaginationItem>
-              <PaginationItem>
-                <PaginationLink href="#" isActive>
-                  1
-                </PaginationLink>
-              </PaginationItem>
-              <PaginationItem>
-                <PaginationLink href="#">2</PaginationLink>
-              </PaginationItem>
-              <PaginationItem>
-                <PaginationLink href="#">3</PaginationLink>
-              </PaginationItem>
-              <PaginationItem>
-                <PaginationNext href="#" />
-              </PaginationItem>
-            </PaginationContent>
-          </Pagination>
-        </CardContent>
-      </Card>
+        <div className="space-y-10">
+          {[...days].map(([day, books]) => (
+            <section key={day}>
+              <h2 className="mb-3 text-2xl">{day}</h2>
+              <ul className="divide-y rounded-2xl border bg-card">
+                {books.map((book) => (
+                  <li key={book.bookId}>
+                    <Link href={`/books/${book.bookId}`} className="group flex items-center gap-4 p-4">
+                      <BookCover title={book.title} author={book.author} src={book.coverImage} className="w-12 shrink-0" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-serif text-lg leading-snug line-clamp-2 group-hover:text-primary" dir="auto">{book.title}</span>
+                        <span className="block text-sm text-muted-foreground line-clamp-1" dir="auto">{book.author}</span>
+                      </span>
+                      <span className="shrink-0 max-w-28 text-right text-sm sm:max-w-none">{placeText(book)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </ShelfGate>
     </>
   );
-};
-
-export default History;
+}

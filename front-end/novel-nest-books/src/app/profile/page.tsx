@@ -2,14 +2,13 @@
 
 import { useState, useEffect } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Card, CardContent } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { BookOpen, Clock, BookMarked, Users, Pen } from "lucide-react";
-import { Book } from "@/lib/types";
+import { Users, Pen } from "lucide-react";
 import PageLoader from "@/components/custom/PageLoader";
-import ProfileBooksGrid from "@/components/custom/ProfileBooksGrid";
+import ShelfCard from "@/components/custom/ShelfCard";
+import ShelfGate from "@/components/custom/ShelfGate";
+import { isFinished, isReading, isSaved, useShelf } from "@/lib/hooks/useReading";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,83 +19,11 @@ import { toast } from "sonner";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { useRouter } from "next/navigation";
 
-// Stats are hardcoded for now until backend is fully integrated
-const userStats = {
-  booksRead: 12,
-  booksGoal: 50,
-  following: 5,
-};
-
-const books: Book[] = [
-  {
-    id: "1",
-    title: "The Adventures of Sherlock Holmes",
-    author: "Arthur Conan Doyle",
-    coverUrl: "https://m.media-amazon.com/images/I/71tvs98+5vL.jpg",
-    description:
-      "A collection of twelve detective stories featuring the brilliant Sherlock Holmes and his loyal friend Dr. Watson as they solve baffling mysteries in Victorian London.",
-  },
-  {
-    id: "2",
-    title: "Fire & Blood",
-    author: "George R.R. Martin",
-    coverUrl:
-      "https://upload.wikimedia.org/wikipedia/en/c/c2/Fire_%26_Blood_%282018%29_hardcover.jpg",
-    description:
-      "A comprehensive history of House Targaryen, chronicling the dynasty's rise to power in Westeros, their reign, and the civil war that nearly destroyed them, set 300 years before the events of A Song of Ice and Fire.",
-  },
-  {
-    id: "3",
-    title: "The Midnight Library",
-    author: "Matt Haig",
-    coverUrl:
-      "https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1602190253i/52578297.jpg",
-    description:
-      "Between life and death there is a library, and within that library, the shelves go on forever. Every book provides a chance to try another life you could have lived.",
-  },
-  {
-    id: "4",
-    title: "The Philosopher's Stone",
-    author: "J.K. Rowling",
-    coverUrl:
-      "https://m.media-amazon.com/images/I/81iqZ2HHD-L._AC_UF1000,1000_QL80_.jpg",
-    description:
-      "Harry Potter discovers he's a famous wizard, enrolls in Hogwarts School of Witchcraft and Wizardry, and faces the dark wizard who killed his parents in this magical coming-of-age adventure.",
-  },
-  {
-    id: "5",
-    title: "A Game of Thrones",
-    author: "George R.R. Martin",
-    coverUrl:
-      "https://m.media-amazon.com/images/I/91dSMhdIzTL._AC_UF1000,1000_QL80_.jpg",
-    description:
-      "The first book in the epic fantasy series A Song of Ice and Fire, where noble families fight for control of the Iron Throne in a land where summers span decades and winters can last a lifetime.",
-  },
-  {
-    id: "6",
-    title: "The Hobbit",
-    author: "J.R.R. Tolkien",
-    coverUrl:
-      "https://m.media-amazon.com/images/I/710+HcoP38L._AC_UF1000,1000_QL80_.jpg",
-    description:
-      "Bilbo Baggins, a respectable hobbit, embarks on an unexpected adventure with a group of dwarves to reclaim their mountain home from the dragon Smaug in this beloved fantasy classic.",
-  },
-];
-
-const activity = {
-  data: [
-    { type: "startedReading", item: "The Midnight Library", time: "Yesterday" },
-    {
-      type: "finishedReading",
-      item: "The Philosopher's Stone",
-      time: "2 days ago",
-    },
-    { type: "readFor", item: "45 minutes", time: "5 days ago" },
-  ],
-};
-
 const Profile = () => {
-  const [activeTab, setActiveTab] = useState("currently-reading");
+  const { shelf } = useShelf();
+  const reading = shelf.filter(isReading);
+  const finished = shelf.filter(isFinished);
+  const saved = shelf.filter(isSaved);
   const { user, isAuthenticated, isLoading, refreshUser } = useAuth();
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
@@ -183,8 +110,7 @@ const Profile = () => {
               {user.name || 'Anonymous User'}
             </h1>
             <p className="text-muted-foreground mb-1">
-              {user.role === 'owner' ? 'Platform Owner' : user.role === 'admin' ? 'Librarian (Admin)' : 'Reader'} •{" "}
-              {userStats.booksRead} books read this year
+              {user.role === 'owner' ? 'Platform Owner' : user.role === 'admin' ? 'Librarian (Admin)' : 'Reader'}
             </p>
             <p className="text-xs text-muted-foreground mb-4" suppressHydrationWarning>
               Joined {new Date(user.createdAt || Date.now()).toLocaleDateString()} • {user.email}
@@ -242,123 +168,37 @@ const Profile = () => {
         <div className="relative w-full lg:w-auto">
           <div>
             <div className="grid grid-cols-3 gap-6">
-              <div className="text-center">
-                <p className="font-serif text-4xl text-primary">
-                  {userStats.booksRead}
-                </p>
-                <p className="text-muted-foreground text-sm">Books</p>
-              </div>
-              <div className="text-center border-x px-4">
-                <p className="font-serif text-4xl text-primary">
-                  {userStats.following}
-                </p>
-                <p className="text-muted-foreground text-sm">Following</p>
-              </div>
-              <div className="text-center">
-                <p className="font-serif text-4xl text-primary">18K</p>
-                <p className="text-muted-foreground text-sm">Minutes</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="flex flex-col lg:flex-row gap-10">
-        <div className="w-full lg:w-2/3">
-          {/* Book Tabs */}
-          <Tabs
-            defaultValue="currently-reading"
-            className="w-full"
-            onValueChange={setActiveTab}
-          >
-            <div className="flex flex-wrap gap-3 items-center justify-between mb-4">
-              <h2 className="text-2xl">My Books</h2>
-              <TabsList>
-                <TabsTrigger value="currently-reading">Reading</TabsTrigger>
-                <TabsTrigger value="want-to-read">Want to Read</TabsTrigger>
-                <TabsTrigger value="read">Finished</TabsTrigger>
-              </TabsList>
-            </div>
-
-            <TabsContent value="currently-reading">
-              <ProfileBooksGrid content={books} />
-            </TabsContent>
-          </Tabs>
-        </div>
-        <div className="w-full lg:w-1/3 space-y-10">
-          <div className="bg-card p-6 rounded-2xl border space-y-4">
-            <h2 className="text-2xl">
-              {new Date().getFullYear()} Reading Challenge
-            </h2>
-
-            <div className="space-y-2">
-              <div className="space-y-1">
-                <div className="flex justify-between text-sm">
-                  <span>
-                    {userStats.booksRead} of{" "}
-                    {userStats.booksGoal} books
-                  </span>
-                  <span className="text-primary">
-                    {(
-                      (userStats.booksRead /
-                        userStats.booksGoal) *
-                      100
-                    ).toFixed()}
-                    %
-                  </span>
+              {[["Reading", reading], ["Finished", finished], ["Saved", saved]].map(([label, books]) => (
+                <div key={label as string} className="text-center">
+                  <p className="font-serif text-4xl text-primary">{books.length}</p>
+                  <p className="text-muted-foreground text-sm">{label as string}</p>
                 </div>
-                <Progress value={69} className="h-2" />
-                <p className="text-muted-foreground text-sm">
-                  {userStats.booksGoal -
-                    userStats.booksRead}{" "}
-                  books left to reach your goal
-                </p>
-              </div>
-
-              <div className="space-y-1">
-                <div className="flex justify-between text-sm">
-                  <span>18,456 of 25,000 minutes</span>
-                  <span className="text-primary">74%</span>
-                </div>
-                <Progress value={74} className="h-2" />
-                <p className="text-muted-foreground text-sm">
-                  6,544 minutes left to reach your goal
-                </p>
-              </div>
-            </div>
-          </div>
-          <section className="mb-4">
-            <h2 className="text-2xl mb-2">
-              Recent Activity
-            </h2>
-
-            <div className="space-y-2">
-              {activity.data.map((a, index) => (
-                <Card key={index}>
-                  <CardContent className="flex gap-4 items-center">
-                    <div className="bg-primary rounded-full p-2.5 h-min">
-                      <BookOpen size={18} className="text-gold" />
-                    </div>
-                    <div>
-                      <p>
-                        {a.type === "startedReading"
-                          ? "Started Reading "
-                          : a.type === "finishedReading"
-                          ? "Finished Reading "
-                          : "Read for "}
-                        <span className="font-medium">{a.item}</span>
-                      </p>
-                      <p className="text-muted-foreground text-sm">
-                        2 days ago
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
               ))}
             </div>
-          </section>
+          </div>
         </div>
       </div>
+
+      <section>
+        <h2 className="mb-5 text-2xl">My books</h2>
+        <ShelfGate empty="Your shelf is empty. Pick a book and it will stand here.">
+          <Tabs defaultValue="reading">
+            <TabsList className="mb-5">
+              <TabsTrigger value="reading">Reading</TabsTrigger>
+              <TabsTrigger value="saved">Want to read</TabsTrigger>
+              <TabsTrigger value="finished">Finished</TabsTrigger>
+            </TabsList>
+            {Object.entries({ reading, saved, finished }).map(([tab, books]) => (
+              <TabsContent key={tab} value={tab}>
+                <div className="nest-stagger grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                  {books.map((book) => <ShelfCard key={book.bookId} book={book} />)}
+                </div>
+                {!books.length && <p className="py-12 text-center text-muted-foreground">Nothing here yet.</p>}
+              </TabsContent>
+            ))}
+          </Tabs>
+        </ShelfGate>
+      </section>
     </div>
   );
 };

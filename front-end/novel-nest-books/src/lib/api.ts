@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import type { Access, ChapterPage, ShelfBook } from './types/reading';
 
 /** Supabase reports an unreachable server as a bare "Failed to fetch". */
 const authMessage = (error: { name: string; message: string }) =>
@@ -188,6 +189,31 @@ class ApiClient {
     return this.request<void>(`/books/${id}`, { method: 'DELETE' });
   }
 
+  // --- Reading ---
+  async getAccess(bookId: string) {
+    return this.request<Access>(`/books/${bookId}/read`);
+  }
+
+  async getChapter(bookId: string, chapter: number) {
+    return this.request<ChapterPage>(`/books/${bookId}/read?chapter=${chapter}`);
+  }
+
+  async getShelf() {
+    return this.request<ShelfBook[]>('/reading');
+  }
+
+  async savePlace(bookId: string, page: number, progress: number) {
+    return this.request<{ page: number; progress: number }>(`/reading/${bookId}`, {
+      method: 'PUT',
+      body: JSON.stringify({ page, progress }),
+      keepalive: true, // Still arrives when the reader closes the tab
+    });
+  }
+
+  async removeFromShelf(bookId: string) {
+    return this.request<{ success: boolean }>(`/reading/${bookId}`, { method: 'DELETE' });
+  }
+
   // Messages endpoints
   async getChannels() {
     return this.request<any[]>('/messages/channels');
@@ -319,21 +345,7 @@ class ApiClient {
     return this.request<any>(`/channel/${channelId}`);
   }
 
-  async joinVoiceChannel(channelId: string, userId: string) {
-    return this.request<any>(`/channel/${channelId}/join`, {
-      method: 'POST',
-      body: JSON.stringify({ user_id: userId }),
-    });
-  }
-
-  async leaveVoiceChannel(channelId: string, userId: string) {
-    return this.request<any>(`/channel/${channelId}/leave`, {
-      method: 'POST',
-      body: JSON.stringify({ user_id: userId }),
-    });
-  }
-
-  async createVoiceChannel(channel: { name: string; description?: string; is_private?: boolean; max_users?: number }) {
+  async createVoiceChannel(channel: { name: string; description?: string }) {
     return this.request<any>('/channel', {
       method: 'POST',
       body: JSON.stringify(channel),

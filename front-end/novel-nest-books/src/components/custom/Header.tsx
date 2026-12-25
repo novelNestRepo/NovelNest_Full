@@ -52,7 +52,7 @@ export default function Header() {
           href="/voice-channels"
           className="hidden sm:block text-sm font-medium text-primary hover:underline underline-offset-4 me-1"
         >
-          Voice Channels
+          Voice rooms
         </Link>
         <button aria-label="Notifications" className="p-2.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors cursor-pointer">
           <Bell size={20} />
