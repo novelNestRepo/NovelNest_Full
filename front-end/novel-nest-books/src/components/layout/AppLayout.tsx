@@ -7,6 +7,15 @@ import MobileNav from '@/components/custom/MobileNav';
 import Header from '@/components/custom/Header';
 import { usePathname } from 'next/navigation';
 
+/** True when Supabase has a session saved in this browser. */
+function hasSavedSession() {
+  try {
+    return Object.keys(localStorage).some((key) => /^sb-.+-auth-token$/.test(key));
+  } catch {
+    return false;
+  }
+}
+
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth();
   const pathname = usePathname();
@@ -26,8 +35,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     );
   }
 
-  // Show spinner only after mounting if we are still fetching auth state
-  if (isLoading) {
+  // Show spinner only after mounting if we are still fetching auth state.
+  // New visitors keep the landing page, so it never flashes or restarts.
+  if (isLoading && (pathname !== '/' || hasSavedSession())) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
