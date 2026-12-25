@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/db';
-import { books, users } from '@/db/schema';
+import { books } from '@/db/schema';
 import * as cheerio from 'cheerio';
-import { eq } from 'drizzle-orm';
+import { requireRole } from '@/lib/auth-server';
 
 interface ScrapedBook {
   title: string;
@@ -457,22 +457,14 @@ export async function POST(
   { params }: { params: Promise<{ source: string }> }
 ) {
   try {
+    const owner = await requireRole(request, ['owner']);
+    if (owner instanceof NextResponse) return owner;
+    const adminId = owner.id;
+
     const body = await request.json();
-    const { query = '', adminId, limit = 50, hasPdf = false } = body;
+    const { query = '', limit = 50, hasPdf = false } = body;
     const resolvedParams = await params;
     const sourceParam = resolvedParams.source;
-
-    if (!adminId) {
-      return NextResponse.json({ error: 'Unauthorized: adminId required' }, { status: 401 });
-    }
-
-    const adminUser = await db.query.users.findFirst({
-      where: eq(users.id, adminId),
-    });
-
-    if (!adminUser || adminUser.role !== 'owner') {
-      return NextResponse.json({ error: 'Unauthorized: Owner role required for scraping' }, { status: 403 });
-    }
 
     let workerPromise: Promise<WorkerResult>;
     switch (sourceParam) {

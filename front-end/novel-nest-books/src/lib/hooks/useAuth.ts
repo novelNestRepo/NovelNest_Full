@@ -17,8 +17,8 @@ export const useAuth = () => {
   });
 
   const registerMutation = useMutation({
-    mutationFn: ({ email, password, name, role }: { email: string; password: string; name: string; role: string }) =>
-      apiClient.register(email, password, name, role),
+    mutationFn: ({ email, password, name }: { email: string; password: string; name: string }) =>
+      apiClient.register(email, password, name),
   });
 
   const logoutMutation = useMutation({

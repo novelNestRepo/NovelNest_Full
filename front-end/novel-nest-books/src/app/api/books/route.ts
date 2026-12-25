@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/db';
 import { books } from '@/db/schema';
+import { requireRole } from '@/lib/auth-server';
 
 export async function GET() {
   try {
@@ -14,6 +15,8 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
+    const editor = await requireRole(req, ['admin', 'owner']);
+    if (editor instanceof NextResponse) return editor;
     const body = await req.json();
     const newBook = await db.insert(books).values({
       title: body.title,

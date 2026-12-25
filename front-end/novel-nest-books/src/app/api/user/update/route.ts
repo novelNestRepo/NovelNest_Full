@@ -4,7 +4,7 @@ import { users } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { supabase } from '@/lib/supabase';
 
-// Update user profile (name, avatar, role)
+// Update user profile (name, avatar). Roles are never changed from the app.
 export async function PUT(request: Request) {
   try {
     const authHeader = request.headers.get('Authorization');
@@ -32,7 +32,6 @@ export async function PUT(request: Request) {
     const allowedUpdates: any = {};
     if (updates.name !== undefined) allowedUpdates.name = updates.name;
     if (updates.avatarUrl !== undefined) allowedUpdates.avatarUrl = updates.avatarUrl;
-    if (updates.role !== undefined) allowedUpdates.role = updates.role; // Used for "Fix Admin Role" button
 
     if (Object.keys(allowedUpdates).length === 0) {
       return NextResponse.json({ error: 'No valid fields to update' }, { status: 400 });

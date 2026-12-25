@@ -78,57 +78,24 @@ class ApiClient {
       this.setToken(data.session.access_token);
     }
 
-    // Sync role from auth metadata to public.users on every login
-    // This fixes accounts that registered as admin but got role='user' in the DB
-    if (data.user) {
-      const metaRole = data.user.user_metadata?.role;
-      const metaName = data.user.user_metadata?.name;
-      if (metaRole) {
-        await fetch('/api/auth/sync', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            userId: data.user.id,
-            email: data.user.email,
-            name: metaName,
-            role: metaRole,
-          }),
-        }).catch(() => {}); // Don't block login if sync fails
-      }
-    }
-    
     return {
       user: data.user,
       token: data.session?.access_token,
     };
   }
 
-  async register(email: string, password: string, name: string, role: string) {
+  async register(email: string, password: string, name: string) {
     const { data, error } = await supabase.auth.signUp({ 
       email, 
       password,
       options: {
-        data: { name, role },
+        data: { name },
         emailRedirectTo: typeof window !== 'undefined' ? `${window.location.origin}/welcome` : undefined
       }
     });
     if (error) throw new Error(authMessage(error));
-
-    // Sync the user to public.users with the correct role
-    // The Supabase trigger may create the row with role='user' by default,
-    // so we explicitly upsert with the chosen role here.
-    if (data.user) {
-      await fetch('/api/auth/sync', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          userId: data.user.id,
-          email,
-          name,
-          role,
-        }),
-      });
-    }
+    // For a confirmed address Supabase sends no email and answers with a user that has no identities.
+    if (data.user?.identities?.length === 0) throw new Error('Email is already registered');
 
     return { user: data.user, session: data.session };
   }
@@ -158,7 +125,7 @@ class ApiClient {
     return this.request<any[]>('/users');
   }
 
-  async updateProfile(data: { name?: string; avatarUrl?: string; role?: string }) {
+  async updateProfile(data: { name?: string; avatarUrl?: string }) {
     return this.request<any>('/user/update', {
       method: 'PUT',
       body: JSON.stringify(data),
@@ -194,14 +161,7 @@ class ApiClient {
     });
   }
 
-  // --- Admin Scraping ---
-  async scrapeBooks(query: string, sources: string[], adminId: string) {
-    return this.request<any>('/admin/scrape', {
-      method: 'POST',
-      body: JSON.stringify({ query, sources, adminId }),
-    });
-  }
-
+  // --- Books ---
   async getBooks() {
     return this.request<any[]>('/books');
   }

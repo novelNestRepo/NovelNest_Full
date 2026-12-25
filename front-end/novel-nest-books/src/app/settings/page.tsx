@@ -30,7 +30,7 @@ export default function Settings() {
   useEffect(() => {
     if (user) {
       setName(user.name || "");
-      setAvatarUrl(user.avatar_url || "");
+      setAvatarUrl(user.avatarUrl || "");
     }
   }, [user]);
 
@@ -45,16 +45,6 @@ export default function Settings() {
       toast.error(error.message || "Failed to update profile");
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleForceAdmin = async () => {
-    try {
-      await apiClient.updateProfile({ role: 'admin' });
-      toast.success('You are now an Admin! Please refresh the page.');
-      window.location.reload();
-    } catch (error) {
-      toast.error('Failed to update role');
     }
   };
 
@@ -174,29 +164,6 @@ export default function Settings() {
             <Button onClick={handleSave} disabled={loading} className="w-full sm:w-auto">
               {loading ? "Saving..." : "Save Changes"}
             </Button>
-          </CardContent>
-        </Card>
-
-        {/* Developer Tools */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Developer Tools</CardTitle>
-            <CardDescription>
-              Temporary tools for debugging and testing.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="space-y-0.5">
-                <Label>Force Admin Role</Label>
-                <p className="text-sm text-muted-foreground">
-                  Clicking this will instantly upgrade your account to Admin so you can test admin features.
-                </p>
-              </div>
-              <Button onClick={handleForceAdmin} disabled={user?.role === 'admin'}>
-                {user?.role === 'admin' ? 'Already Admin' : 'Make Me Admin'}
-              </Button>
-            </div>
           </CardContent>
         </Card>
 

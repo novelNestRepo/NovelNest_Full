@@ -31,6 +31,7 @@ import {
   Lock,
 } from "lucide-react";
 import { useAuth } from "@/lib/hooks/useAuth";
+import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
@@ -317,12 +318,15 @@ export default function AdminDashboard() {
     // We trigger a separate fetch for each selected source to run them truly in parallel from the client
     const promises = selectedSources.map(async (source) => {
       try {
+        const { data: { session } } = await supabase.auth.getSession();
         const res = await fetch(`/api/admin/scrape/${source}`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${session?.access_token}`,
+          },
           body: JSON.stringify({
             query: query.trim(),
-            adminId: user.id,
             limit,
             hasPdf
           }),
