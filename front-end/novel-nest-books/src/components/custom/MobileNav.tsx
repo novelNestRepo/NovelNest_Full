@@ -11,7 +11,7 @@ import { useAuth } from "@/lib/hooks/useAuth";
 import { NAV, NavItem, isActive, isStaff } from "./navigation";
 
 const BAR = [NAV.home, NAV.books, NAV.playground, NAV.messages];
-const DRAWER = [NAV.profile, NAV.history, NAV.bookmarks, NAV.community];
+const DRAWER = [NAV.profile, NAV.history, NAV.bookmarks, NAV.community, NAV.voice];
 
 const barItem = (active: boolean) =>
   cn(
