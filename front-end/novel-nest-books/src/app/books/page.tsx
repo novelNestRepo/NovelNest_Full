@@ -12,9 +12,9 @@ import PageTitle from "@/components/custom/PageTitle";
 import { isStaff } from "@/components/custom/navigation";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { useBooks } from "@/lib/hooks/useBooks";
-import { languageOf, opensHere, withoutRepeats, type LibraryBook } from "@/lib/library";
+import { byLevel, gradeOf, languageOf, opensHere, withoutRepeats, type LibraryBook } from "@/lib/library";
 
-const LANGUAGES = ["All", "Arabic", "English", "Other"];
+const LANGUAGES = ["All", "Arabic", "English", "German", "Other"];
 const SHELF_LENGTH = 40;
 
 function Library() {
@@ -33,10 +33,13 @@ function Library() {
 
   const unique = useMemo(() => withoutRepeats(books as LibraryBook[]), [books]);
   const matches = useMemo(
-    () => unique.filter((book) =>
-      (language === "All" || languageOf(book) === language) &&
-      (!wanted || book.title?.toLowerCase().includes(wanted) || book.author?.toLowerCase().includes(wanted))
-    ),
+    () => {
+      const found = unique.filter((book) =>
+        (language === "All" || languageOf(book) === language) &&
+        (!wanted || book.title?.toLowerCase().includes(wanted) || book.author?.toLowerCase().includes(wanted))
+      );
+      return language === "German" ? found.sort(byLevel) : found;
+    },
     [unique, language, wanted]
   );
   const visible = hereOnly ? matches.filter(opensHere) : matches;
@@ -81,6 +84,7 @@ function Library() {
 
       <p className="mb-6 text-sm text-muted-foreground" role="status">
         {visible.length.toLocaleString("en")} {visible.length === 1 ? "book" : "books"}
+        {language === "German" && visible.some(gradeOf) && ", easiest first. B1 is a comfortable start; B1+ asks a little more."}
       </p>
 
       <div className="nest-stagger grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-6 md:gap-x-9 gap-y-10">
@@ -91,6 +95,7 @@ function Library() {
               {book.title}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground line-clamp-1" dir="auto">{book.author}</p>
+            {gradeOf(book) && <p className="mt-1 text-sm font-medium text-primary">German {gradeOf(book)!.level}</p>}
           </Link>
         ))}
       </div>
@@ -117,7 +122,7 @@ function Library() {
 export default function Books() {
   return (
     <>
-      <PageTitle title="The library" icon={<BookOpen />} room="books" note="Arabic and English, free to read. Climb the ladder and pick one." />
+      <PageTitle title="The library" icon={<BookOpen />} room="books" note="Arabic, English and German, free to read. Climb the ladder and pick one." />
       <Suspense fallback={<PageLoader />}>
         <Library />
       </Suspense>

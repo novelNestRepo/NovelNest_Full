@@ -66,6 +66,7 @@ export function toChapters(source: string, baseUrl: string): Chapter[] {
   $(DROP).remove();
   $('body').find('*').contents().filter((_, node) => node.type === 'comment').remove();
 
+  const spaced = $('p[style*="margin-top: 3em"], p[style*="margin-top: 4em"]').toArray();
   $('body *').each((_, el) => {
     if (el.type !== 'tag') return;
     const tag = el.tagName.toLowerCase();
@@ -90,16 +91,26 @@ export function toChapters(source: string, baseUrl: string): Chapter[] {
     }
   });
 
+  // Some plain files have no headings at all, only short lines set far below the last paragraph.
+  if (!$('h1, h2, h3, h4').length) {
+    spaced.forEach((el) => {
+      const text = $(el).text().trim();
+      if (text && text.length < 80) el.tagName = 'h2';
+    });
+  }
+
   // Open up wrappers until every chapter heading sits at the top level.
   const flatten = (nodes: cheerio.Cheerio<any>): any[] =>
     nodes.toArray().flatMap((node: any) =>
-      node.type === 'tag' && ['div', 'span', 'blockquote'].includes(node.tagName) && $(node).find('h1, h2, h3').length
+      node.type === 'tag' && ['div', 'span', 'blockquote'].includes(node.tagName) && $(node).find('h1, h2, h3, h4').length
         ? flatten($(node).contents())
         : [node]
     );
   const blocks = flatten($('body').contents());
   const count = (tag: string) => blocks.filter((b) => b.tagName === tag).length;
-  const breaks = count('h2') > 1 ? ['h1', 'h2'] : ['h1', 'h2', 'h3'];
+  const breaks = ['h1', 'h2'];
+  if (count('h2') < 2) breaks.push('h3');
+  if (count('h2') < 2 && count('h3') < 2 && count('h4') > 2) breaks.push('h4', 'h5');
 
   // A line break or a numbered span inside a heading still separates words.
   const headingText = (block: any) =>
@@ -116,7 +127,7 @@ export function toChapters(source: string, baseUrl: string): Chapter[] {
     const text = $(block).text().replace(/\s+/g, ' ').trim();
     const heading = block.type === 'tag' && breaks.includes(block.tagName) ? headingText(block) : '';
     if (heading && part.size >= SHORTEST_CHAPTER) close(heading);
-    else if (heading) part.title = afterHeading && !/^chapter\b/i.test(heading) ? `${part.title}: ${heading}` : heading;
+    else if (heading) part.title = afterHeading && !/^chapter\b|\bkapitel$/i.test(heading) ? `${part.title.replace(/\.$/, '')}: ${heading}` : heading;
     else if (part.size > LONGEST_CHAPTER) close(`${part.title.replace(/ \(continued\)$/, '')} (continued)`);
     part.html += $.html(block);
     part.size += text.length;

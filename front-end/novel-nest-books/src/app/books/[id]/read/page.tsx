@@ -12,6 +12,7 @@ import PageLoader from "@/components/custom/PageLoader";
 import { apiClient } from "@/lib/api";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { useBook } from "@/lib/hooks/useBooks";
+import { languageCode } from "@/lib/library";
 import { useAccess, useMarks, useShelf } from "@/lib/hooks/useReading";
 import type { ChapterPage } from "@/lib/types/reading";
 
@@ -48,6 +49,7 @@ export default function ReadPage({ params }: { params: Promise<{ id: string }> }
       <TextReader
         id={id}
         title={book.title}
+        language={languageCode(book)}
         signedIn={!!user}
         startPage={(asked > 0 && Math.floor(asked)) || place || 1}
         wasFinished={saved?.progress === 100}
@@ -76,8 +78,8 @@ function Problem({ id, text, retry }: { id: string; text: string; retry?: () => 
   );
 }
 
-function TextReader({ id, title, signedIn, startPage: savedPage, wasFinished }: {
-  id: string; title: string; signedIn: boolean; startPage: number; wasFinished: boolean;
+function TextReader({ id, title, language, signedIn, startPage: savedPage, wasFinished }: {
+  id: string; title: string; language?: string; signedIn: boolean; startPage: number; wasFinished: boolean;
 }) {
   const queryClient = useQueryClient();
   // Until the contents arrive we don't know which chapter holds the saved page.
@@ -300,7 +302,7 @@ function TextReader({ id, title, signedIn, startPage: savedPage, wasFinished }: 
       </header>
 
       {current.data ? (
-        <Pages key={index} chapter={current.data} size={SIZES[size]} />
+        <Pages key={index} language={language} chapter={current.data} size={SIZES[size]} />
       ) : (
         <div className="min-h-dvh grid place-content-center"><PageLoader label="Turning the page..." /></div>
       )}
@@ -334,8 +336,8 @@ function TextReader({ id, title, signedIn, startPage: savedPage, wasFinished }: 
 }
 
 /** The server has already reduced this HTML to plain text tags. */
-function Pages({ chapter, size }: { chapter: ChapterPage; size: number }) {
-  return <article dir="auto" style={{ fontSize: size }} dangerouslySetInnerHTML={{ __html: chapter.html }} />;
+function Pages({ chapter, language, size }: { chapter: ChapterPage; language?: string; size: number }) {
+  return <article dir="auto" lang={language} style={{ fontSize: size }} dangerouslySetInnerHTML={{ __html: chapter.html }} />;
 }
 
 function ScanReader({ id, title, embed, signedIn, started }: {

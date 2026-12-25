@@ -1,3 +1,5 @@
+import german from "@/data/german.json";
+
 export interface LibraryBook {
   id: string;
   title: string;
@@ -24,6 +26,19 @@ const LANGUAGES: Record<string, string> = {
 /** The catalogue mixes codes and names, so "ara", "ar" and "Arabic" all mean Arabic. */
 export const languageOf = (book: LibraryBook) => LANGUAGES[book.language?.trim().toLowerCase() ?? ""] ?? "Other";
 
+const CODES: Record<string, string> = { English: "en", Arabic: "ar", French: "fr", German: "de", Spanish: "es" };
+
+/** The code browsers use to hyphenate, translate and read text aloud. */
+export const languageCode = (book: LibraryBook): string | undefined => CODES[languageOf(book)];
+
+const GRADED = new Map(german.map((book, order) => [`https://www.gutenberg.org/ebooks/${book.gutenberg}`, { ...book, order }]));
+
+/** Our own estimate of how hard a book is for someone learning its language. */
+export const gradeOf = (book: LibraryBook) => GRADED.get(book.pdfUrl ?? "");
+
+/** Graded books first, easiest at the top. */
+export const byLevel = (a: LibraryBook, b: LibraryBook) => (gradeOf(a)?.order ?? 999) - (gradeOf(b)?.order ?? 999);
+
 const plain = (text = "") => text.toLowerCase().replace(/\s+/g, " ").trim();
 
 /** Some books were imported more than once. */
@@ -37,7 +52,7 @@ export function withoutRepeats<T extends LibraryBook>(books: T[]): T[] {
 
 /** Five books a reader can open right away, a different set each day. */
 export function picksForToday<T extends LibraryBook>(books: T[], count = 5): T[] {
-  const ready = withoutRepeats(books).filter((book) => book.source === "Project Gutenberg" && book.coverImage);
+  const ready = withoutRepeats(books).filter((book) => book.source === "Project Gutenberg" && book.coverImage && !gradeOf(book));
   if (ready.length <= count) return ready;
   const day = Math.floor(Date.now() / 86_400_000);
   const step = Math.floor(ready.length / count);

@@ -107,6 +107,7 @@ a:hover .nest-door i { transform: translateY(-14px) rotate(-7deg); }
 .nest-reader > header > i { position: absolute; inset: auto 0 -2px; height: 3px; background: #7f2c2f; transform-origin: 0 50%; transition: transform 0.3s; }
 .nest-reader[data-night] > header > i { background: #e8c27a; }
 .nest-reader article { max-width: 38em; min-height: 70dvh; margin: 0 auto; padding: 2.4em 22px 1.5em; font-family: Georgia, "Iowan Old Style", var(--nn-arabic), serif; line-height: 1.72; overflow-wrap: break-word; animation: nest-open 0.45s ease-out; }
+.nest-reader article:lang(de) p { hyphens: auto; }
 .nest-reader article :is(h1, h2, h3, h4, h5, h6) { margin: 1.8em 0 1em; text-align: center; line-height: 1.25; text-wrap: balance; }
 .nest-reader article h1 { font-size: 1.9em; }
 .nest-reader article h2 { font-size: 1.55em; }

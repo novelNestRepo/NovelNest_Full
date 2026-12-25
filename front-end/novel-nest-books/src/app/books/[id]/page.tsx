@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useBook } from "@/lib/hooks/useBooks";
-import { languageOf } from "@/lib/library";
+import { gradeOf, languageOf } from "@/lib/library";
 
 export default function BookDetails({
   params,
@@ -63,6 +63,7 @@ export default function BookDetails({
               <Badge variant="secondary" className="capitalize">
                 {languageOf(book) === "Other" ? book.language || "Unknown language" : languageOf(book)}
               </Badge>
+              {gradeOf(book) && <Badge>{gradeOf(book)!.level}</Badge>}
               {book.source && (
                 <Badge variant="outline" className="text-muted-foreground">
                   Source: {book.source}
@@ -81,6 +82,13 @@ export default function BookDetails({
               <p className="leading-relaxed whitespace-pre-line max-w-prose" dir="auto">
                 {book.description || "No description provided for this book."}
               </p>
+              {gradeOf(book) && (
+                <p className="mt-4 max-w-prose leading-relaxed text-muted-foreground">
+                  About {gradeOf(book)!.words.toLocaleString("en")} words. The level is our own estimate, from sentence
+                  length and how common the words are.
+                  {gradeOf(book)!.oldSpelling && " It uses older spelling, such as “thun” for “tun” and “Thür” for “Tür”."}
+                </p>
+              )}
             </CardContent>
           </Card>
         </div>
