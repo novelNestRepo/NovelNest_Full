@@ -1,5 +1,11 @@
 import { supabase } from './supabase';
 
+/** Supabase reports an unreachable server as a bare "Failed to fetch". */
+const authMessage = (error: { name: string; message: string }) =>
+  error.name === 'AuthRetryableFetchError'
+    ? "We can't reach the sign-in service right now. Please try again in a little while."
+    : error.message;
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '/api';
 
 class ApiClient {
@@ -65,7 +71,7 @@ class ApiClient {
   // Auth endpoints
   async login(email: string, password: string) {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) throw new Error(error.message);
+    if (error) throw new Error(authMessage(error));
     
     // Set token for legacy api compatibility
     if (data.session) {
@@ -106,7 +112,7 @@ class ApiClient {
         emailRedirectTo: typeof window !== 'undefined' ? `${window.location.origin}/welcome` : undefined
       }
     });
-    if (error) throw new Error(error.message);
+    if (error) throw new Error(authMessage(error));
 
     // Sync the user to public.users with the correct role
     // The Supabase trigger may create the row with role='user' by default,

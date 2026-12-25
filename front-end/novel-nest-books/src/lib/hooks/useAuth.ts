@@ -25,7 +25,9 @@ export const useAuth = () => {
     mutationFn: () => apiClient.logout(),
     onSuccess: () => {
       apiClient.clearToken();
-      queryClient.clear();
+      // clear() alone does not tell mounted components, so they would keep showing the old user.
+      queryClient.setQueryData(['user'], null);
+      queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== 'user' });
     },
   });
 

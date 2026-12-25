@@ -41,7 +41,7 @@ export async function POST(request: Request) {
   } catch (error: any) {
     console.error('Check availability error:', error);
     return NextResponse.json(
-      { error: 'Failed to validate user availability' },
+      { error: "We can't create accounts right now. Please try again in a little while." },
       { status: 500 }
     );
   }
