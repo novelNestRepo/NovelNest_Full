@@ -39,6 +39,22 @@ export function useShelf() {
   };
 }
 
+/** Only our own reader knows the page, so scans don't count. */
+export const pagesRead = (book: ShelfBook) => (book.source === "Project Gutenberg" ? book.page : 0);
+
+/** Pages the reader has marked, across all books. */
+export function useMarks() {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const query = useQuery({ queryKey: ["marks"], queryFn: () => apiClient.getMarks(), enabled: !!user });
+  const mark = useMutation({
+    mutationFn: ({ bookId, page, marked }: { bookId: string; page: number; marked: boolean }) =>
+      apiClient.markPage(bookId, page, marked),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["marks"] }),
+  });
+  return { marks: query.data ?? [], markPage: mark.mutateAsync, isBusy: mark.isPending };
+}
+
 export const useAccess = (bookId: string) =>
   useQuery({
     queryKey: ["access", bookId],

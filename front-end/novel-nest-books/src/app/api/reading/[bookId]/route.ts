@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, isNotNull, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { bookmarks, books } from '@/db/schema';
 import { getRequestUser } from '@/lib/auth-server';
@@ -23,7 +23,7 @@ export async function PUT(request: Request, { params }: Context) {
     const book = await db.query.books.findFirst({ where: eq(books.id, bookId), columns: { id: true } });
     if (!book) return NextResponse.json({ error: 'Book not found' }, { status: 404 });
 
-    const mine = and(eq(bookmarks.userId, user.id), eq(bookmarks.bookId, bookId));
+    const mine = and(eq(bookmarks.userId, user.id), eq(bookmarks.bookId, bookId), isNotNull(bookmarks.progress));
     const place = await db.transaction(async (tx) => {
       // The table has no unique key, so two saves at once must take turns.
       await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${user.id + bookId}))`);
@@ -43,7 +43,9 @@ export async function DELETE(request: Request, { params }: Context) {
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     const { bookId } = await params;
     if (!UUID.test(bookId)) return NextResponse.json({ error: 'Book not found' }, { status: 404 });
-    await db.delete(bookmarks).where(and(eq(bookmarks.userId, user.id), eq(bookmarks.bookId, bookId)));
+    await db.delete(bookmarks).where(
+      and(eq(bookmarks.userId, user.id), eq(bookmarks.bookId, bookId), isNotNull(bookmarks.progress)) // Marked pages stay
+    );
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('Remove from shelf error:', error);

@@ -7,12 +7,12 @@ import { useShelf } from "@/lib/hooks/useReading";
 import PageLoader from "./PageLoader";
 
 /** Shows its content once the shelf has loaded, and says what to do when there is nothing to show. */
-export default function ShelfGate({ empty, children }: { empty: string; children: React.ReactNode }) {
+export default function ShelfGate({ empty, hasMore = false, children }: { empty: string; hasMore?: boolean; children: React.ReactNode }) {
   const { isAuthenticated } = useAuth();
   const { shelf, isLoading, isError, retry } = useShelf();
 
   if (isLoading) return <PageLoader label="Finding your books..." />;
-  if (isAuthenticated && !isError && shelf.length) return children;
+  if (isAuthenticated && !isError && (shelf.length || hasMore)) return children;
   return (
     <div className="grid justify-items-center gap-5 py-16 text-center">
       <p className="max-w-md text-lg text-muted-foreground">

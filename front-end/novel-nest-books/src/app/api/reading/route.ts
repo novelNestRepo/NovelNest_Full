@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { desc, eq } from 'drizzle-orm';
+import { and, desc, eq, isNotNull } from 'drizzle-orm';
 import { db } from '@/db';
 import { bookmarks, books } from '@/db/schema';
 import { getRequestUser } from '@/lib/auth-server';
@@ -24,7 +24,7 @@ export async function GET(request: Request) {
       })
       .from(bookmarks)
       .innerJoin(books, eq(bookmarks.bookId, books.id))
-      .where(eq(bookmarks.userId, user.id))
+      .where(and(eq(bookmarks.userId, user.id), isNotNull(bookmarks.progress)))
       .orderBy(desc(bookmarks.updatedAt));
     return NextResponse.json(shelf);
   } catch (error) {

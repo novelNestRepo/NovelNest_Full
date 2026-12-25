@@ -10,6 +10,15 @@ export interface ChapterPage {
   source: string;
 }
 
+export interface MarkedPage {
+  bookId: string;
+  title: string;
+  author: string;
+  coverImage: string | null;
+  page: number;
+  markedAt: string;
+}
+
 export interface ShelfBook {
   bookId: string;
   title: string;

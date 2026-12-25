@@ -1,5 +1,5 @@
 import { supabase } from './supabase';
-import type { Access, ChapterPage, ShelfBook } from './types/reading';
+import type { Access, ChapterPage, MarkedPage, ShelfBook } from './types/reading';
 
 /** Supabase reports an unreachable server as a bare "Failed to fetch". */
 const authMessage = (error: { name: string; message: string }) =>
@@ -207,6 +207,17 @@ class ApiClient {
       method: 'PUT',
       body: JSON.stringify({ page, progress }),
       keepalive: true, // Still arrives when the reader closes the tab
+    });
+  }
+
+  async getMarks() {
+    return this.request<MarkedPage[]>('/reading/marks');
+  }
+
+  async markPage(bookId: string, page: number, marked: boolean) {
+    return this.request<{ marked: boolean }>('/reading/marks', {
+      method: 'PUT',
+      body: JSON.stringify({ bookId, page, marked }),
     });
   }
 

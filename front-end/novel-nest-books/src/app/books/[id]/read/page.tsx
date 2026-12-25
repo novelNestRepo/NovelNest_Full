@@ -2,8 +2,9 @@
 
 import { use, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, Check, List, Moon, Sun } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bookmark, Check, List, Moon, Sun } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -11,7 +12,7 @@ import PageLoader from "@/components/custom/PageLoader";
 import { apiClient } from "@/lib/api";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { useBook } from "@/lib/hooks/useBooks";
-import { useAccess, useShelf } from "@/lib/hooks/useReading";
+import { useAccess, useMarks, useShelf } from "@/lib/hooks/useReading";
 import type { ChapterPage } from "@/lib/types/reading";
 
 const SIZES = [17, 19, 21, 24, 28];
@@ -32,6 +33,7 @@ export default function ReadPage({ params }: { params: Promise<{ id: string }> }
   const { data: book, isLoading } = useBook(id);
   const access = useAccess(id);
   const shelf = useShelf();
+  const asked = Number(useSearchParams().get("page")); // From a marked page
 
   if (isLoading || access.isLoading || userLoading || shelf.isLoading) return <Centered><PageLoader label="Opening the book..." /></Centered>;
   if (!book) return <Problem id={id} text="We can’t find that book." />;
@@ -39,12 +41,15 @@ export default function ReadPage({ params }: { params: Promise<{ id: string }> }
 
   const saved = shelf.shelf.find((entry) => entry.bookId === id);
   if (access.data.kind === "text") {
+    const local = Number(store.get(`place:${id}`));
+    // A finished book keeps its last page on the shelf, so a second reading starts over.
+    const place = saved?.progress === 100 ? (local < saved.page ? local : 1) : saved?.page || local;
     return (
       <TextReader
         id={id}
         title={book.title}
         signedIn={!!user}
-        startPage={saved?.page || Number(store.get(`place:${id}`)) || 1}
+        startPage={(asked > 0 && Math.floor(asked)) || place || 1}
         wasFinished={saved?.progress === 100}
       />
     );
@@ -119,7 +124,7 @@ function TextReader({ id, title, signedIn, startPage: savedPage, wasFinished }: 
     store.set(`place:${id}`, String(at));
     if (!signedIn) return;
     const progress = finished.current ? 100 : Math.min(99, Math.round((at / total) * 100));
-    apiClient.savePlace(id, at, progress).then(() => {
+    apiClient.savePlace(id, finished.current ? total : at, progress).then(() => {
       setSaveFailed(false);
       // Other pages show the new place; while reading there is no need to refetch the shelf.
       queryClient.invalidateQueries({ queryKey: ["shelf"], refetchType: closed.current ? "active" : "none" });
@@ -172,6 +177,36 @@ function TextReader({ id, title, signedIn, startPage: savedPage, wasFinished }: 
     };
   }, [text, index, chapters, save]);
 
+  // The address asked for a marked page only once; a refresh should return to the reader's place.
+  useEffect(() => { window.history.replaceState(null, "", location.pathname); }, []);
+
+  const router = useRouter();
+  const { marks, markPage, isBusy: marking } = useMarks();
+  const myMarks = marks.filter((mark) => mark.bookId === id).map((mark) => mark.page).sort((a, b) => a - b);
+  const isMarked = myMarks.includes(page);
+  const toggleMark = () => {
+    if (!signedIn) {
+      toast("Sign in to mark pages.", { action: { label: "Sign in", onClick: () => router.push("/login") } });
+      return;
+    }
+    markPage({ bookId: id, page, marked: !isMarked }).then(
+      () => toast.success(isMarked ? `Mark removed from page ${page}.` : `Page ${page} marked.`),
+      () => toast.error("We couldn’t mark that page. Please try again.")
+    );
+  };
+  const goToPage = (target: number) => {
+    if (!chapters) return;
+    const n = Math.max(0, chapters.findLastIndex((c) => c.start <= target));
+    setContentsOpen(false);
+    if (n === index) {
+      const into = (target - chapters[n].start) / chapters[n].pages;
+      window.scrollTo(0, into * (document.documentElement.scrollHeight - innerHeight));
+    } else {
+      setResumePage(target);
+      setPicked(n);
+    }
+  };
+
   const goTo = useCallback((n: number) => {
     setResumePage(null);
     setPicked(n);
@@ -219,15 +254,32 @@ function TextReader({ id, title, signedIn, startPage: savedPage, wasFinished }: 
         >
           {night ? <Sun aria-hidden /> : <Moon aria-hidden />}
         </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={isMarked ? "Remove the mark from this page" : "Mark this page"}
+          aria-pressed={isMarked}
+          disabled={marking}
+          onClick={toggleMark}
+        >
+          <Bookmark aria-hidden className={isMarked ? "fill-current" : undefined} />
+        </Button>
         <Dialog open={contentsOpen} onOpenChange={setContentsOpen}>
           <DialogTrigger asChild>
             <Button variant="ghost" size="icon" aria-label="Contents"><List aria-hidden /></Button>
           </DialogTrigger>
-          <DialogContent className="max-h-[80dvh] grid-rows-[auto_minmax(0,1fr)]">
+          <DialogContent className="max-h-[80dvh] grid-rows-[auto_auto_minmax(0,1fr)]">
             <DialogHeader>
               <DialogTitle className="text-2xl font-normal">Contents</DialogTitle>
               <DialogDescription>{total} pages in all</DialogDescription>
             </DialogHeader>
+            <div className="flex max-h-28 flex-wrap items-center gap-2 overflow-y-auto">
+              {myMarks.map((marked) => (
+                <Button key={marked} size="sm" variant="outline" onClick={() => goToPage(marked)}>
+                  <Bookmark aria-hidden className="fill-current text-primary" /> Page {marked}
+                </Button>
+              ))}
+            </div>
             <ol className="overflow-y-auto -mx-2">
               {chapters.map((chapter, n) => (
                 <li key={n}>

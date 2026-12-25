@@ -6,13 +6,13 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { isFinished, isSaved, useShelf } from "@/lib/hooks/useReading";
+import { isFinished, isSaved, pagesRead, useShelf } from "@/lib/hooks/useReading";
 import type { ShelfBook } from "@/lib/types/reading";
 import BookCover from "./BookCover";
 
 /** Where the reader is. Scans can't report a page, so they only say "Started". */
 export const placeText = (book: ShelfBook) =>
-  isFinished(book) ? "Finished" : isSaved(book) ? "Not started" : book.source === "Project Gutenberg" ? `Page ${book.page}, ${book.progress}% read` : "Started";
+  isFinished(book) ? (pagesRead(book) ? `Finished, ${book.page} pages` : "Finished") : isSaved(book) ? "Not started" : book.source === "Project Gutenberg" ? `Page ${book.page}, ${book.progress}% read` : "Started";
 
 export default function ShelfCard({ book }: { book: ShelfBook }) {
   const { remove, isBusy } = useShelf();
