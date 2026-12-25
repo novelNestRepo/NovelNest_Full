@@ -136,6 +136,7 @@ export default function AtlasPage() {
         <LandStory
           key={land}
           label={LANDS[land].label}
+          file={LANDS[land].file}
           story={story}
           onChapter={() => globe.current?.ripple()}
           onEnd={stamp}

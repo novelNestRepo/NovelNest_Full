@@ -7,9 +7,29 @@ import type { LandStory as Story } from "@/lib/types/atlas";
 
 const readingTime = (text: string) => 3500 + text.split(" ").length * 300;
 
+/** The browser's own voice, for when a recording can't be played. */
+function speak(text: string, onEnd: () => void) {
+  if (typeof speechSynthesis === "undefined") {
+    const timer = setTimeout(onEnd, readingTime(text));
+    return () => clearTimeout(timer);
+  }
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "en";
+  speech.rate = 0.95;
+  let current = true;
+  speech.onend = () => { if (current) onEnd(); };
+  speechSynthesis.cancel();
+  speechSynthesis.speak(speech);
+  return () => {
+    current = false;
+    speechSynthesis.cancel();
+  };
+}
+
 /** Plays a land's history chapter by chapter, on its own or at the reader's pace. */
-export default function LandStory({ label, story, onChapter, onEnd, onClose, onNext }: {
+export default function LandStory({ label, file, story, onChapter, onEnd, onClose, onNext }: {
   label: string;
+  file: string;
   story: Story;
   onChapter: () => void;
   onEnd: () => void;
@@ -19,6 +39,7 @@ export default function LandStory({ label, story, onChapter, onEnd, onClose, onN
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [aloud, setAloud] = useState(false);
+  const player = useRef<HTMLAudioElement | null>(null);
   const { chapters } = story;
   const chapter = chapters[index];
   const isLast = index === chapters.length - 1;
@@ -36,22 +57,30 @@ export default function LandStory({ label, story, onChapter, onEnd, onClose, onN
   useEffect(() => {
     const next = () => (isLast ? setPlaying(false) : go(index + 1));
     if (aloud && playing) {
-      const speech = new SpeechSynthesisUtterance(`${chapter.title}. ${chapter.text}`);
-      speech.lang = "en";
-      speech.rate = 0.95;
-      let current = true;
-      speech.onend = () => { if (current) next(); };
-      speechSynthesis.cancel();
-      speechSynthesis.speak(speech);
+      // One player for the whole story: phones only allow sound from the one the reader started.
+      const voice = (player.current ??= new Audio());
+      const recording = (n: number) => `/atlas/voice/${file}/${n}.mp3`;
+      let stopSpeech: (() => void) | undefined;
+      voice.onended = next;
+      voice.onerror = () => { stopSpeech ??= speak(`${chapter.title}. ${chapter.text}`, next); };
+      if (!voice.src.endsWith(recording(index))) voice.src = recording(index);
+      else if (voice.error) voice.load();
+      voice.play().catch((error: Error) => { if (error.name === "NotAllowedError") setAloud(false); });
+      if (!isLast) {
+        const ahead = new Audio();
+        ahead.preload = "auto";
+        ahead.src = recording(index + 1);
+      }
       return () => {
-        current = false;
-        speechSynthesis.cancel();
+        voice.onended = voice.onerror = null;
+        voice.pause();
+        stopSpeech?.();
       };
     }
     if (!playing) return;
     const timer = setTimeout(next, readingTime(chapter.text));
     return () => clearTimeout(timer);
-  }, [aloud, chapter, go, index, isLast, playing]);
+  }, [aloud, chapter, file, go, index, isLast, playing]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -64,17 +93,13 @@ export default function LandStory({ label, story, onChapter, onEnd, onClose, onN
     return () => removeEventListener("keydown", onKey);
   }, [go, index, onClose]);
 
-  const canSpeak = typeof speechSynthesis !== "undefined";
-
   return (
     <section className="nest-story" aria-label={`The history of ${label}`}>
       <header>
         <h1>{label}</h1>
-        {canSpeak && (
-          <Button variant="ghost" size="icon" aria-label={aloud ? "Stop reading aloud" : "Read aloud"} aria-pressed={aloud} onClick={() => { setAloud(!aloud); setPlaying(true); }}>
-            {aloud ? <Volume2 aria-hidden /> : <VolumeX aria-hidden />}
-          </Button>
-        )}
+        <Button variant="ghost" size="icon" aria-label={aloud ? "Stop reading aloud" : "Read aloud"} aria-pressed={aloud} onClick={() => { setAloud(!aloud); setPlaying(true); }}>
+          {aloud ? <Volume2 aria-hidden /> : <VolumeX aria-hidden />}
+        </Button>
         <Button variant="ghost" size="icon" aria-label="Back to the globe" onClick={onClose}><X aria-hidden /></Button>
       </header>
 
@@ -112,7 +137,10 @@ export default function LandStory({ label, story, onChapter, onEnd, onClose, onN
             ))}
           </ol>
         </div>
-        <a href={story.source} target="_blank" rel="noreferrer">From Wikipedia, CC BY-SA</a>
+        <p>
+          <a href={story.source} target="_blank" rel="noreferrer">From Wikipedia, CC BY-SA</a>
+          {aloud && " · Read by an AI voice"}
+        </p>
       </footer>
     </section>
   );
